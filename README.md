@@ -97,7 +97,7 @@ dist/
 Every change to the site's text follows these rules. Terms in bold are defined in [`GLOSSARY.md`](GLOSSARY.md).
 
 - **The CV Master is the only source of the CV and the case studies.** That content lives in [`src/data/cv.ts`](src/data/cv.ts) and in one Markdown file per case study in [`src/content/case-studies/`](src/content/case-studies), whose frontmatter fields are defined in [`src/content.config.ts`](src/content.config.ts). Every fact comes from the **CV Master**, a file in a separate private repo, or from interview answers the owner confirmed. When the CV Master changes, these files are updated by hand: see [Syncing the CV Master](#syncing-the-cv-master).
-- **Posts cite their project.** A **Post** in [`src/content/posts/`](src/content/posts) is the owner's own writing. Its facts and numbers come from the project's repository (decision records, commits, issues, measurements), and the post says what was measured and how. Code from a private repository is quoted only from generic modules, translated, never from client data. A post never contradicts its case study: fix the case study in the same change.
+- **Posts cite their project.** A **Post** in [`src/content/posts/`](src/content/posts) is the owner's own writing. Its facts and numbers come from the project's repository (decision records, commits, issues, measurements), and the post says what was measured and how. The AI Appointment Agent's repository is expected at `../../chatbots/agent-template`: check a post's numbers there before publishing. Code from a private repository is quoted only from generic modules, translated, never from client data. A post never contradicts its case study: fix the case study in the same change.
 - **No invented numbers or names.** Add no metric the owner has not confirmed, and never name a client the owner keeps private. No client data (prices, addresses, staff names) and no real conversations, even anonymized.
 - **The AI agent stays "in development"** until it is actually in production.
 - **English only** for now.
@@ -111,7 +111,7 @@ Every change to the site's text follows these rules. Terms in bold are defined i
 
 The repo is public, so anything on `main` can be read on GitHub, whether or not the site shows it.
 
-1. **Draft**: write the post on its own branch, `feat/post-<slug>`, in `src/content/posts/<slug>.md`. Do not merge it to `main` while it is being written.
+1. **Draft**: write the post on its own branch, `feat/post-<slug>`, in `src/content/posts/<slug>.md`, and add the canonical rule for its Markdown copy to `public/_headers` (see [Configuration](#configuration)). Do not merge it to `main` while it is being written.
 2. **Review**: open a PR. Set `published` to the **Publication date**, the day the post should appear, in Pacific time (`America/Los_Angeles`). CI builds every post, including future ones, so `check:dist` and `check:a11y` check it now. Commit as `feat(blog): add post "<title>"`.
 3. **Scheduled post**: merge the PR. While `published` is after today, `pnpm run deploy` leaves the post out of every page, the sitemap, `llms.txt`, and the JSON-LD (`HIDE_SCHEDULED=true`, read in [`src/lib/post/collection.ts`](src/lib/post/collection.ts)). `pnpm dev` and `pnpm build` show it.
 4. **Published**: the post appears on the first deploy on or after its Publication date. Deploys are manual for now (see [Deployment](#deployment)), so run `pnpm run deploy` that day.
