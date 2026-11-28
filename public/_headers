@@ -32,6 +32,10 @@
   Content-Type: text/markdown; charset=utf-8
   Link: <https://pedrolizarraga.com/blog/state-machine-to-guarded-agent>; rel="canonical"
 
+/blog/software-engineering-with-agents.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pedrolizarraga.com/blog/software-engineering-with-agents>; rel="canonical"
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
