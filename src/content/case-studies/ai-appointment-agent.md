@@ -54,7 +54,7 @@ The official WhatsApp Cloud API adds a problem of its own: the business number c
 ## Design decisions
 
 - The model leads the conversation and the code enforces the rules. The model can only use a closed catalog of tools, and the contact identity comes from the signed webhook, never from the model.
-- Booking by taps, not by model tools (planned, not built yet). Today the model books through guarded tools, and the conversation around them is not reliable. The plan is that each time slot becomes a row in a WhatsApp list message and tapping it books the appointment without calling the model, while cancelling asks for a confirmation with buttons.
+- Booking by taps, not by model tools. Booking through guarded tools worked, but the conversation around them was not reliable. Now each time slot is a row in a WhatsApp list message, and tapping it books the appointment in code, without calling the model.
 - A state machine first, tools second. The first version was predictable but every conversational edge case became new code, so I rewrote the agent around guarded tools.
 - One deployment per client: its own repository, Worker, D1 database, and WhatsApp number. A new business is mostly configuration, and optional modules turn on by configuration.
 - D1 is the source of truth for bookings. An external calendar can block time slots, and a booking that fails to sync stays visible as pending.
