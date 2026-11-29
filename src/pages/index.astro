@@ -29,14 +29,14 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
     <div class="hero-id">
       <h1 id="name">{profile.name}</h1>
       <p class="headline">{profile.headline}</p>
-      <p class="meta">{profile.location} · {profile.workMode}</p>
+      <p class="meta"><span class="meta-part">{profile.location}</span><span class="meta-sep"> · </span><span class="meta-part">{profile.workMode}</span></p>
     </div>
     <Image
       class="hero-photo"
       src={profilePhoto}
       alt={`Photo of ${profile.name}`}
       widths={[192, 360]}
-      sizes="(max-width: 640px) 96px, 180px"
+      sizes="(max-width: 640px) 64px, 180px"
       loading="eager"
     />
     <ul class="actions" aria-label="Contact and CV">
@@ -127,18 +127,50 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
     border-radius: 12px;
   }
 
-  /* Small screens: the photo shrinks and aligns with the top of the name, which wraps to two lines. */
+  /* Small screens: the photo sits beside the name only, so the Headline and location get the full width.
+     Name, Headline, and location then take 1, 1, and 2 lines from 360px wide. At 64px the photo leaves
+     the name a 13px margin before it wraps at 360px. */
   @media (max-width: 640px) {
     .hero {
-      grid-template-columns: 1fr 96px;
+      grid-template-columns: 1fr 64px;
+      grid-template-areas: 'name photo' 'headline headline' 'meta meta' 'actions actions';
       gap: 0 1rem;
-      align-items: start;
+    }
+
+    .hero-id {
+      display: contents;
+    }
+
+    .hero h1 {
+      grid-area: name;
+      margin: 0;
+      font-size: 1.75rem;
+    }
+
+    /* Lighter than the name, so the two levels read apart at close sizes. */
+    .hero .headline {
+      grid-area: headline;
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .hero .meta {
+      grid-area: meta;
+    }
+
+    /* The location and the work mode on their own lines, instead of a wrap in the middle of the location. */
+    .meta-sep {
+      display: none;
+    }
+
+    .meta-part {
+      display: block;
     }
 
     .hero-photo {
-      width: 96px;
-      height: 96px;
-      margin-top: 0.4rem;
+      width: 64px;
+      height: 64px;
       border-radius: 10px;
     }
   }
