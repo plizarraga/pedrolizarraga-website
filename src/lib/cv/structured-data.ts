@@ -1,3 +1,4 @@
+import profilePhoto from '@/assets/profile-photo.jpg';
 import { certifications, education, knowsAbout, profile } from '@/data/cv';
 import type { JsonLd } from '@/lib/json-ld';
 import { lastModified } from '@/lib/last-updated';
@@ -17,6 +18,8 @@ export function personSchema(): JsonLd {
     jobTitle: profile.jobTitle,
     description: profile.shortBio,
     url: absoluteUrl('/'),
+    // The same photo as the home page hero, so Google can tie the face to the name.
+    image: absoluteUrl(profilePhoto.src),
     email: `mailto:${profile.email}`,
     address: {
       '@type': 'PostalAddress',
