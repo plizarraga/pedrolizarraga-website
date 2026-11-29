@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import profilePhoto from '@/assets/profile-photo.jpg';
 import DateRange from '@/components/DateRange.astro';
 import { profile, roles, summary } from '@/data/cv';
 import { mainNav } from '@/data/navigation';
@@ -23,10 +25,20 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
   ogType="profile"
   jsonLd={homePageSchema()}
 >
-  <section aria-labelledby="name">
-    <h1 id="name">{profile.name}</h1>
-    <p class="headline">{profile.headline}</p>
-    <p class="meta">{profile.location} · {profile.workMode}</p>
+  <section aria-labelledby="name" class="hero">
+    <div class="hero-id">
+      <h1 id="name">{profile.name}</h1>
+      <p class="headline">{profile.headline}</p>
+      <p class="meta">{profile.location} · {profile.workMode}</p>
+    </div>
+    <Image
+      class="hero-photo"
+      src={profilePhoto}
+      alt={`Photo of ${profile.name}`}
+      widths={[192, 360]}
+      sizes="(max-width: 640px) 96px, 180px"
+      loading="eager"
+    />
     <ul class="actions" aria-label="Contact and CV">
       <li><a class="button-primary" href={`mailto:${profile.email}`}>Email me</a></li>
       <li class="main-nav"><nav aria-label="Main">{mainNav.map((link) => <a href={link.href}>{link.label}</a>)}</nav></li>
@@ -91,6 +103,46 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
 </BaseLayout>
 
 <style>
+  /* Name and Headline on the left, photo on the right; the actions run full width below. */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    grid-template-areas: 'id photo' 'actions actions';
+    gap: 0 2rem;
+    align-items: center;
+  }
+
+  .hero-id {
+    grid-area: id;
+  }
+
+  .hero .actions {
+    grid-area: actions;
+  }
+
+  .hero-photo {
+    grid-area: photo;
+    width: 180px;
+    height: 180px;
+    border-radius: 12px;
+  }
+
+  /* Small screens: the photo shrinks and aligns with the top of the name, which wraps to two lines. */
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: 1fr 96px;
+      gap: 0 1rem;
+      align-items: start;
+    }
+
+    .hero-photo {
+      width: 96px;
+      height: 96px;
+      margin-top: 0.4rem;
+      border-radius: 10px;
+    }
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
