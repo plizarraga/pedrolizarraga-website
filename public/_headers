@@ -36,6 +36,10 @@
   Content-Type: text/markdown; charset=utf-8
   Link: <https://pedrolizarraga.com/blog/software-engineering-with-agents>; rel="canonical"
 
+/blog/stack-chosen-by-requirements.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pedrolizarraga.com/blog/stack-chosen-by-requirements>; rel="canonical"
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 

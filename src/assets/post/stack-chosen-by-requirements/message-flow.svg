@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="534" viewBox="0 0 360 534">
+  <title>How a message travels through the WhatsApp agent</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle; }
+    .box { fill: #ffffff; stroke: #c4c4bd; }
+    .frame { fill: #0b6b3a; fill-opacity: 0.05; stroke: #0b6b3a; }
+    .title { font-size: 14px; font-weight: 600; fill: #1d1d1b; }
+    .sub { font-size: 12px; fill: #5c5c57; }
+    .label { font-size: 13px; font-weight: 700; fill: #0b6b3a; text-anchor: start; }
+    .arrow { stroke: #5c5c57; stroke-width: 1.5; fill: none; }
+    .head { fill: #5c5c57; }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #1d1d1b; stroke: #4a4a45; }
+      .frame { fill: #6fd39a; fill-opacity: 0.06; stroke: #6fd39a; }
+      .title { fill: #ebebe6; }
+      .sub { fill: #a2a29b; }
+      .label { fill: #6fd39a; }
+      .arrow { stroke: #a2a29b; }
+      .head { fill: #a2a29b; }
+    }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L8,4 L0,8 z" />
+    </marker>
+  </defs>
+
+  <!-- Outside Cloudflare: the patient and Meta -->
+  <rect class="box" x="12" y="1" width="190" height="56" rx="6" />
+  <text class="title" x="107" y="25">Patient</text>
+  <text class="sub" x="107" y="43">on WhatsApp</text>
+  <line class="arrow" x1="107" y1="59" x2="107" y2="82" marker-start="url(#head)" marker-end="url(#head)" />
+
+  <rect class="box" x="12" y="84" width="190" height="56" rx="6" />
+  <text class="title" x="107" y="108">Meta</text>
+  <text class="sub" x="107" y="126">WhatsApp Cloud API</text>
+  <line class="arrow" x1="107" y1="142" x2="107" y2="182" marker-start="url(#head)" marker-end="url(#head)" />
+
+  <!-- Cloudflare -->
+  <rect class="frame" x="1" y="156" width="212" height="376" rx="10" />
+  <text class="label" x="12" y="175">Cloudflare</text>
+
+  <rect class="box" x="12" y="184" width="190" height="56" rx="6" />
+  <text class="title" x="107" y="208">Workers + Hono</text>
+  <text class="sub" x="107" y="226">webhook and panel API</text>
+  <line class="arrow" x1="107" y1="242" x2="107" y2="266" marker-end="url(#head)" />
+
+  <rect class="box" x="12" y="268" width="190" height="70" rx="6" />
+  <text class="title" x="107" y="292">Durable Object</text>
+  <text class="sub" x="107" y="310">one per conversation</text>
+  <text class="sub" x="107" y="326">in order, no duplicates</text>
+  <line class="arrow" x1="107" y1="340" x2="107" y2="364" marker-end="url(#head)" />
+
+  <rect class="box" x="12" y="366" width="190" height="56" rx="6" />
+  <text class="title" x="107" y="390">Vercel AI SDK + Zod</text>
+  <text class="sub" x="107" y="408">agent and validated tools</text>
+  <line class="arrow" x1="107" y1="424" x2="107" y2="448" marker-start="url(#head)" marker-end="url(#head)" />
+
+  <rect class="box" x="12" y="450" width="190" height="70" rx="6" />
+  <text class="title" x="107" y="474">D1 + Drizzle</text>
+  <text class="sub" x="107" y="492">appointments, audit</text>
+  <text class="sub" x="107" y="508">atomic bookings</text>
+
+  <!-- Outside Cloudflare: the staff, the models, and the calendar -->
+  <rect class="box" x="232" y="184" width="127" height="56" rx="6" />
+  <text class="title" x="295.5" y="208">Clinic staff</text>
+  <text class="sub" x="295.5" y="226">team panel</text>
+  <line class="arrow" x1="204" y1="212" x2="230" y2="212" marker-start="url(#head)" marker-end="url(#head)" />
+
+  <rect class="box" x="232" y="366" width="127" height="56" rx="6" />
+  <text class="title" x="295.5" y="390">OpenRouter</text>
+  <text class="sub" x="295.5" y="408">one model per task</text>
+  <line class="arrow" x1="204" y1="394" x2="230" y2="394" marker-start="url(#head)" marker-end="url(#head)" />
+
+  <rect class="box" x="232" y="457" width="127" height="56" rx="6" />
+  <text class="title" x="295.5" y="481">Google Calendar</text>
+  <text class="sub" x="295.5" y="499">direct API</text>
+  <line class="arrow" x1="204" y1="485" x2="230" y2="485" marker-start="url(#head)" marker-end="url(#head)" />
+</svg>
