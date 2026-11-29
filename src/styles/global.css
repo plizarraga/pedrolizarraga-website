@@ -393,6 +393,14 @@ main {
   font-size: 0.9rem;
 }
 
+/* Diagrams (README "Post format"): an SVG at its own size, centered, that shrinks on narrow screens. */
+.post img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+}
+
 .post th,
 .post td {
   padding: 0.35rem 0.5rem 0.35rem 0;
