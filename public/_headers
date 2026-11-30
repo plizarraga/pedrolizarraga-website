@@ -40,6 +40,10 @@
   Content-Type: text/markdown; charset=utf-8
   Link: <https://pedrolizarraga.com/blog/stack-chosen-by-requirements>; rel="canonical"
 
+/blog/pwa-vs-native-app.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pedrolizarraga.com/blog/pwa-vs-native-app>; rel="canonical"
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
