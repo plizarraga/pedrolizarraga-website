@@ -1,6 +1,6 @@
 ---
 order: 5
-title: NestJS Starter Template
+title: NestJS Starter with Better Auth and Prisma
 summary: A production-ready NestJS 12 starter with Better Auth, role-based access, PostgreSQL, and tests against real databases, for a secure baseline on new backends.
 role: Author
 organization: Open source (MIT license)
