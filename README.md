@@ -132,7 +132,7 @@ Every post looks and reads the same. To change a rule, change this list and the 
 | Code colors come from Shiki themes chosen for contrast on the site background, light and dark | `markdown.shikiConfig` in [`astro.config.mjs`](astro.config.mjs); contrast by `check:a11y` (*checked*) |
 | Tables for comparisons and measurements, with units in the header (`p50 latency (ms)`) | Review |
 | Images only for diagrams that text cannot replace, such as which part talks to which. Each is an SVG with real text and its own dark-mode colors, in `src/assets/post/<slug>/`, referenced as `![alt](@/assets/post/<slug>/<name>.svg)`. The alt text states what the diagram shows, and the post reads complete without it | `checkImage` in [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*: SVG in that folder, alt text, dark-mode colors, at most 20 KB). The Markdown copy swaps each image for its alt text: `imagesAsText` in [`src/lib/post/markdown.ts`](src/lib/post/markdown.ts) |
-| The post ends with a link to its case study, when it has one, then "All posts" and the Markdown copy | [`src/pages/blog/[slug].astro`](src/pages/blog/[slug].astro) |
+| A post with a case study links to it twice: in the line under the title ("Case study: …") and at the end, before "All posts" and the Markdown copy | [`src/pages/blog/[slug].astro`](src/pages/blog/[slug].astro) |
 
 ### Blog list
 
