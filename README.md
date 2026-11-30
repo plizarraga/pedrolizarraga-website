@@ -132,7 +132,7 @@ Every post looks and reads the same. To change a rule, change this list and the 
 | Code colors come from Shiki themes chosen for contrast on the site background, light and dark | `markdown.shikiConfig` in [`astro.config.mjs`](astro.config.mjs); contrast by `check:a11y` (*checked*) |
 | Tables for comparisons and measurements, with units in the header (`p50 latency (ms)`) | Review |
 | Images only for diagrams that text cannot replace, such as which part talks to which. Each is an SVG with real text and its own dark-mode colors, in `src/assets/post/<slug>/`, referenced as `![alt](@/assets/post/<slug>/<name>.svg)`. The alt text states what the diagram shows, and the post reads complete without it | `checkImage` in [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*: SVG in that folder, alt text, dark-mode colors, at most 20 KB). The Markdown copy swaps each image for its alt text: `imagesAsText` in [`src/lib/post/markdown.ts`](src/lib/post/markdown.ts) |
-| The post ends with a link to its case study, when it has one, then "All posts" and the Markdown copy | [`src/pages/blog/[slug].astro`](src/pages/blog/[slug].astro) |
+| A post with a case study links to it twice: in the line under the title ("Case study: …") and at the end, before "All posts" and the Markdown copy | [`src/pages/blog/[slug].astro`](src/pages/blog/[slug].astro) |
 
 ### Blog list
 
@@ -202,7 +202,7 @@ Everything outside the code lives in Cloudflare and the search consoles:
 | `www` redirect | Cloudflare Redirect Rule "Redirect www to root" | 301 to `https://pedrolizarraga.com`, keeping the path and query string |
 | HTTPS | Cloudflare "Always Use HTTPS" | 301 from `http://` to `https://`, keeping the path and query string |
 | Email | Cloudflare Email Routing | `hello@pedrolizarraga.com` forwards to the owner's inbox. Receive only; the catch-all is off |
-| Analytics | Cloudflare Web Analytics | Beacon injected automatically, no cookies. No click events or UTM tracking |
+| Analytics | Cloudflare Web Analytics | Beacon injected automatically, no cookies. No click events or UTM tracking: it records the path, not the query string. Counts are exact only for about the last 8 days, and a query over a long range can return them sampled 1 in 10 (every count a multiple of 10), so read the GraphQL API one day at a time. The owner's own visits are counted |
 | Bots | Cloudflare Bot Fight Mode, with JavaScript Detections | Challenges known bad bots; verified crawlers such as Googlebot and Bingbot pass. Bot Fight Mode requires JavaScript Detections. AI crawlers are allowed: "Block AI bots" and the Cloudflare-managed `robots.txt` are off |
 | Speed | Cloudflare Speed Brain and 0-RTT | Speed Brain prefetches the likely next page through a `Speculation-Rules` header; 0-RTT resumes TLS connections for returning visitors |
 | Search | Google Search Console (domain property), Bing Webmaster Tools, and IndexNow | `sitemap-index.xml` submitted to both consoles. Every deploy submits the sitemap URLs to IndexNow (`scripts/indexnow.mjs`), which Bing, and through it DuckDuckGo, picks up. The key file is `public/<key>.txt`; renaming or deleting it breaks the submission |

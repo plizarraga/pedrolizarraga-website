@@ -4,6 +4,8 @@ import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CaseStudyLink from '@/components/case-study/CaseStudyLink.astro';
 import { profile } from '@/data/cv';
+import { getCaseStudy } from '@/lib/case-study/collection';
+import { caseStudyPath } from '@/lib/case-study/paths';
 import { formatDay } from '@/lib/dates';
 import { getPosts } from '@/lib/post/collection';
 import { BLOG_PATH, postMarkdownPath, postPath } from '@/lib/post/paths';
@@ -20,6 +22,8 @@ const sections = tocSections(headings);
 /** The name is dropped from long titles so search results do not truncate them (about 60 characters). */
 const fullTitle = `${data.title} · ${profile.name}`;
 const title = fullTitle.length <= 60 ? fullTitle : data.title;
+/** Named under the title too, so a reader who lands on the post sees its project before the body. */
+const study = data.caseStudy ? await getCaseStudy(data.caseStudy) : undefined;
 ---
 
 <BaseLayout {title} description={data.summary} path={postPath(post.id)} jsonLd={postSchema(post)} markdownPath={postMarkdownPath(post.id)}>
@@ -28,6 +32,7 @@ const title = fullTitle.length <= 60 ? fullTitle : data.title;
     <p class="meta">
       <a href="/">{profile.name}</a> · <time datetime={data.published}>{formatDay(data.published)}</time>
       {data.updated && <> · Updated <time datetime={data.updated}>{formatDay(data.updated)}</time></>}
+      {study && <> · Case study: <a href={caseStudyPath(study.id)}>{study.data.title}</a></>}
     </p>
     <p class="lede">{data.summary}</p>
 
