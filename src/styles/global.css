@@ -277,6 +277,14 @@ main {
   font-size: 1.1rem;
 }
 
+/* The Tagline (GLOSSARY.md), right under the Headline: the monospace of the meta lines, in the accent. */
+.tagline {
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
 /* Secondary text (locations, dates, stack lines) is monospace, so it reads apart from the prose. */
 .meta,
 .env {
