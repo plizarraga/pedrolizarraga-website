@@ -19,8 +19,12 @@ _Avoid_: customer, lead, prospect
 _Avoid_: P. Lizárraga, plizarraga (that is a handle, not a name)
 
 **Headline**:
-The professional title line, "Senior Software Engineer | Full-Stack", worded identically wherever Pedro's identity appears.
-_Avoid_: tagline, bio, title
+The professional title line, "Senior Software Engineer | Full-Stack", worded identically wherever Pedro's identity appears. The Tagline may follow it, never stand in for it.
+_Avoid_: bio, title, tagline (that is the separate line below it)
+
+**Tagline**:
+The short line "Engineering decisions, measured.", which says how Pedro works: he decides with numbers he measured. It appears on the home page, right under the Headline. Like the Differentiators, it qualifies the Headline and never replaces it: the `<title>`, meta descriptions, and Open Graph image keep the Headline.
+_Avoid_: slogan, motto, subtitle, headline
 
 **Differentiator**:
 One of the two things that set Pedro apart from other full-stack engineers: healthcare platforms built on Epic FHIR and GraphQL, and AI agents. They qualify the Headline; they never replace it.

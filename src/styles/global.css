@@ -1,10 +1,10 @@
 :root {
   color-scheme: light dark;
-  --bg: #fcfcfb;
-  --fg: #1d1d1b;
-  --muted: #5c5c57;
-  --border: #e3e3de;
-  --accent: #0b6b3a;
+  --bg: #f9fbfb;
+  --fg: #0f1e26;
+  --muted: #4c5d64;
+  --border: #d6e1e3;
+  --accent: #0a6c74;
   --measure: 68ch;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -17,11 +17,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #151514;
-    --fg: #ebebe6;
-    --muted: #a2a29b;
-    --border: #2f2f2c;
-    --accent: #6fd39a;
+    --bg: #0b161b;
+    --fg: #e2edef;
+    --muted: #93a8ae;
+    --border: #21353c;
+    --accent: #4cc9d0;
   }
 }
 
@@ -142,6 +142,12 @@ main {
   font-weight: 650;
   color: var(--fg);
   text-decoration: none;
+}
+
+/* The monogram left of the name, centered on its capitals. Hidden with `.brand` on small screens. */
+.site-header .monogram {
+  margin-right: 0.5rem;
+  vertical-align: -0.3em;
 }
 
 .site-header a[aria-current='page'] {

@@ -16,7 +16,14 @@ const isHome = currentPath === '/';
 <header class="site-header" data-home={isHome ? '' : undefined}>
   <nav class="container" aria-label="Main">
     <a class="home" href="/" aria-current={isHome ? 'page' : undefined}>
-      <span class="brand">{profile.name}</span>
+      <span class="brand">
+        {/* The monogram from public/favicon.svg: "pl" over a ruler. Decorative, since the name follows it. */}
+        <svg class="monogram" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#0f1e26"></rect>
+          <text x="32" y="37" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="25" font-weight="600" fill="#e2edef">pl</text>
+          <path d="M13 48H51M13 48V41M32 48V43M51 48V41" stroke="#4cc9d0" stroke-width="3" fill="none" stroke-linecap="square"></path>
+        </svg>{profile.name}
+      </span>
       <span class="back"><span aria-hidden="true">←</span> Home</span>
     </a>
     {

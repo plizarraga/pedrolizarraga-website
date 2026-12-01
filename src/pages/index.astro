@@ -29,6 +29,7 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
     <div class="hero-id">
       <h1 id="name">{profile.name}</h1>
       <p class="headline">{profile.headline}</p>
+      <p class="tagline">Engineering decisions, measured.</p>
       <p class="meta"><span class="meta-part">{profile.location}</span><span class="meta-sep"> · </span><span class="meta-part">{profile.workMode}</span></p>
     </div>
     <Image
@@ -116,6 +117,18 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
     grid-area: id;
   }
 
+  /* The Tagline (GLOSSARY.md) sits right under the Headline, in the monospace of the meta lines and the accent. */
+  .hero .headline {
+    margin-bottom: 0.3rem;
+  }
+
+  .tagline {
+    margin: 0 0 0.75rem;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
   .hero .actions {
     grid-area: actions;
   }
@@ -127,13 +140,13 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
     border-radius: 12px;
   }
 
-  /* Small screens: the photo sits beside the name only, so the Headline and location get the full width.
-     Name, Headline, and location then take 1, 1, and 2 lines from 360px wide. At 64px the photo leaves
-     the name a 13px margin before it wraps at 360px. */
+  /* Small screens: the photo sits beside the name only, so the Headline, Tagline, and location get the full
+     width. Name, Headline, Tagline, and location then take 1, 1, 1, and 2 lines from 360px wide. At 64px the
+     photo leaves the name a 13px margin before it wraps at 360px. */
   @media (max-width: 640px) {
     .hero {
       grid-template-columns: 1fr 64px;
-      grid-template-areas: 'name photo' 'headline headline' 'meta meta' 'actions actions';
+      grid-template-areas: 'name photo' 'headline headline' 'tagline tagline' 'meta meta' 'actions actions';
       gap: 0 1rem;
     }
 
@@ -153,6 +166,10 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
       margin-top: 0.6rem;
       font-size: 1rem;
       font-weight: 500;
+    }
+
+    .tagline {
+      grid-area: tagline;
     }
 
     .hero .meta {
