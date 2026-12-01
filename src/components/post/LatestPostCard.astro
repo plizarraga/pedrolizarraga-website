@@ -1,0 +1,96 @@
+---
+// The newest Post as a card: a kicker with its Publication date, the title as the link, the summary from 641px up,
+// and an arrow on the right that says the card opens. Used by the Links page.
+import { formatDay } from '@/lib/dates';
+import type { Post } from '@/lib/post/collection';
+import { postPath } from '@/lib/post/paths';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, summary, published } = post.data;
+---
+
+<div class="card">
+  <div>
+    <p class="kicker">
+      Latest post · <time datetime={published}>{formatDay(published)}</time>
+    </p>
+    {/* Only the title is the link, so its accessible name is the title; `::after` stretches it over the card. */}
+    <p class="title">
+      <a href={postPath(post.id)}>{title}</a>
+    </p>
+    <p class="summary">{summary}</p>
+  </div>
+  <svg class="arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6"></path>
+  </svg>
+</div>
+
+<style>
+  /* Tinted, not solid: "Email me" stays the one solid button (`.button-primary` in global.css). */
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  }
+
+  .card p {
+    margin: 0;
+  }
+
+  .kicker {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .title {
+    margin-top: 0.2rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .title a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+  }
+
+  .card:hover .title a {
+    text-decoration: underline;
+  }
+
+  .card .summary {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  .arrow {
+    color: var(--accent);
+  }
+
+  /* Phones: the title only, so the work links and "Email me" fit the first screen of Instagram's browser. */
+  @media (max-width: 640px) {
+    .card .summary {
+      display: none;
+    }
+  }
+</style>

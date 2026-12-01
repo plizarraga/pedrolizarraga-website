@@ -15,9 +15,11 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Site-relative path of the Markdown copy of this page, if it has one. */
   markdownPath?: string;
+  /** Leave out the site header and footer, for a standalone page such as the links page. */
+  bare?: boolean;
 }
 
-const { title, description, path, ogType = 'website', jsonLd, markdownPath } = Astro.props;
+const { title, description, path, ogType = 'website', jsonLd, markdownPath, bare = false } = Astro.props;
 const canonical = path ? absoluteUrl(path) : undefined;
 ---
 
@@ -58,10 +60,10 @@ const canonical = path ? absoluteUrl(path) : undefined;
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader currentPath={path} />
+    {!bare && <SiteHeader currentPath={path} />}
     <main id="main" class="container">
       <slot />
     </main>
-    <SiteFooter currentPath={path} />
+    {!bare && <SiteFooter currentPath={path} />}
   </body>
 </html>

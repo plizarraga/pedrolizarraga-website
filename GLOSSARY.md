@@ -23,7 +23,7 @@ The professional title line, "Senior Software Engineer | Full-Stack", worded ide
 _Avoid_: bio, title, tagline (that is the separate line below it)
 
 **Tagline**:
-The short line "Engineering decisions, measured.", which says how Pedro works: he decides with numbers he measured. It appears on the home page, right under the Headline. Like the Differentiators, it qualifies the Headline and never replaces it: the `<title>`, meta descriptions, and Open Graph image keep the Headline.
+The short line "Engineering decisions, measured.", which says how Pedro works: he decides with numbers he measured. It appears right under the Headline on the home page and the Links page. Like the Differentiators, it qualifies the Headline and never replaces it: the `<title>`, meta descriptions, and Open Graph image keep the Headline.
 _Avoid_: slogan, motto, subtitle, headline
 
 **Differentiator**:
@@ -67,3 +67,9 @@ _Avoid_: queued post, pending post
 **Publication date**:
 The day a Post appears on the site, not the day it was written.
 _Avoid_: post date, created date
+
+## Pages
+
+**Links page**:
+The page at `/links`, the first link in Pedro's social bios such as Instagram, read on a phone. It sends visitors to his work first, then to contact, then to his social profiles, YouTube last. It has no site header or footer.
+_Avoid_: linktree, link in bio, links hub

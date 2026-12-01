@@ -83,7 +83,7 @@ Pedro Lizárraga's personal-brand website: who he is, what he has built, and how
 
 ```text
 dist/
-├── index.html, experience.html, 404.html
+├── index.html, experience.html, links.html, 404.html
 ├── work/<slug>.html          # one case study per slug
 ├── blog.html, blog/<slug>.html  # the blog index and one page per post
 ├── experience.md, work/<slug>.md, blog/<slug>.md
@@ -159,10 +159,12 @@ pedrolizarraga-website/
 │   ├── components/
 │   │   ├── cv/            # RoleEntry, ProjectEntry
 │   │   ├── case-study/    # CaseStudyLink
+│   │   ├── post/          # LatestPostCard (Links page)
+│   │   ├── links/         # LinkIcon (Links page)
 │   │   └── DateRange.astro
 │   ├── assets/post/       # Post diagrams: one folder per post, SVG only (see Post format)
 │   ├── content/           # case-studies/*.md and posts/*.md: one file per case study or post
-│   ├── data/              # cv.ts (all CV content), navigation.ts
+│   ├── data/              # cv.ts (all CV content), navigation.ts, links.ts (the Links page)
 │   ├── lib/
 │   │   ├── cv/            # Markdown copy and JSON-LD of the CV
 │   │   ├── case-study/    # Paths, Markdown copy, JSON-LD, stack names
