@@ -2,21 +2,21 @@
   <title>How a message travels through the WhatsApp agent</title>
   <style>
     text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; text-anchor: middle; }
-    .box { fill: #ffffff; stroke: #c4c4bd; }
-    .frame { fill: #0b6b3a; fill-opacity: 0.05; stroke: #0b6b3a; }
-    .title { font-size: 14px; font-weight: 600; fill: #1d1d1b; }
-    .sub { font-size: 12px; fill: #5c5c57; }
-    .label { font-size: 13px; font-weight: 700; fill: #0b6b3a; text-anchor: start; }
-    .arrow { stroke: #5c5c57; stroke-width: 1.5; fill: none; }
-    .head { fill: #5c5c57; }
+    .box { fill: #ffffff; stroke: #b8c8cc; }
+    .frame { fill: #0a6c74; fill-opacity: 0.05; stroke: #0a6c74; }
+    .title { font-size: 14px; font-weight: 600; fill: #0f1e26; }
+    .sub { font-size: 12px; fill: #4c5d64; }
+    .label { font-size: 13px; font-weight: 700; fill: #0a6c74; text-anchor: start; }
+    .arrow { stroke: #4c5d64; stroke-width: 1.5; fill: none; }
+    .head { fill: #4c5d64; }
     @media (prefers-color-scheme: dark) {
-      .box { fill: #1d1d1b; stroke: #4a4a45; }
-      .frame { fill: #6fd39a; fill-opacity: 0.06; stroke: #6fd39a; }
-      .title { fill: #ebebe6; }
-      .sub { fill: #a2a29b; }
-      .label { fill: #6fd39a; }
-      .arrow { stroke: #a2a29b; }
-      .head { fill: #a2a29b; }
+      .box { fill: #122128; stroke: #3a525c; }
+      .frame { fill: #4cc9d0; fill-opacity: 0.06; stroke: #4cc9d0; }
+      .title { fill: #e2edef; }
+      .sub { fill: #93a8ae; }
+      .label { fill: #4cc9d0; }
+      .arrow { stroke: #93a8ae; }
+      .head { fill: #93a8ae; }
     }
   </style>
   <defs>
