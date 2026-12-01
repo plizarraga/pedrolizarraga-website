@@ -54,9 +54,11 @@ const valuesOf = (node, key) =>
       : [];
 
 // The Headline is worded identically wherever Pedro's identity appears (GLOSSARY.md). Its source is
-// `profile.headline` in src/data/cv.ts, which the home page renders as `<p class="headline">`.
+// `profile.headline` in src/data/cv.ts, which src/components/identity/Headline.astro renders on the home page as
+// `<p class="headline …">`, with each side of "|" in its own span: read its text without the tags.
 const homeHtml = exists.has('/index.html') ? read(join(dist, 'index.html')) : '';
-const headline = decode(homeHtml.match(/<p class="headline"[^>]*>([^<]+)<\/p>/)?.[1] ?? '');
+const headlineHtml = homeHtml.match(/<p class="headline(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+const headline = decode(headlineHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
 if (!headline) fail('/index.html', 'no <p class="headline"> to read the Headline from');
 else if (!decode(homeHtml.match(/<title>([^<]*)<\/title>/)?.[1] ?? '').includes(headline)) {
   fail('/index.html', `<title> does not contain the Headline verbatim: "${headline}"`);

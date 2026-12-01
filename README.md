@@ -159,6 +159,7 @@ pedrolizarraga-website/
 │   ├── components/
 │   │   ├── cv/            # RoleEntry, ProjectEntry
 │   │   ├── case-study/    # CaseStudyLink
+│   │   ├── identity/      # Headline, Tagline: shared by the home page and the Links page
 │   │   ├── post/          # LatestPostCard (Links page)
 │   │   ├── links/         # LinkIcon (Links page)
 │   │   └── DateRange.astro

@@ -1,0 +1,13 @@
+---
+// The Headline (GLOSSARY.md), `profile.headline`, as `<p class="headline">`. Each side of "|" stays on one line, so a
+// narrow screen breaks it at the bar, not inside "Full-Stack". `check-dist` reads the Headline from this element on
+// the home page. A page positions and sizes it through `class`; `...rest` carries the page's style scope.
+import { profile } from '@/data/cv';
+
+const { class: className, ...rest } = Astro.props;
+const [role, focus] = profile.headline.split(' | ');
+---
+
+<p class:list={['headline', className]} {...rest}>
+  {focus ? (<><span class="nowrap">{role} |</span> <span class="nowrap">{focus}</span></>) : profile.headline}
+</p>

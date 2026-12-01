@@ -3,7 +3,9 @@ import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import profilePhoto from '@/assets/profile-photo.jpg';
 import DateRange from '@/components/DateRange.astro';
-import { profile, roles, summary } from '@/data/cv';
+import Headline from '@/components/identity/Headline.astro';
+import Tagline from '@/components/identity/Tagline.astro';
+import { certifications, profile, roles, summary } from '@/data/cv';
 import { mainNav } from '@/data/navigation';
 import { getCaseStudies } from '@/lib/case-study/collection';
 import { caseStudyPath } from '@/lib/case-study/paths';
@@ -13,9 +15,15 @@ import { homePageSchema } from '@/lib/cv/structured-data';
 
 const recentRoles = roles.slice(0, 3);
 const caseStudies = await getCaseStudies();
-const agent = caseStudies.find((study) => study.id === 'ai-appointment-agent');
 /** Short stack line: the first seven technology names. */
 const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
+
+// About: the name sentence (README "Name in the first sentence"), then the rest of the summary as two labeled lines,
+// both read from the CV Master data, never retyped. The build fails if the summary changes shape.
+const [nameSentence] = summary[0].split(/(?<=\.)\s+/);
+const specialties = summary[0].match(/I specialize in (.+?), and I hold/)?.[1];
+if (!specialties) throw new Error('summary[0] no longer reads "I specialize in …, and I hold": update the About Stack line.');
+const [certification] = certifications;
 ---
 
 <BaseLayout
@@ -26,41 +34,50 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
   jsonLd={homePageSchema()}
 >
   <section aria-labelledby="name" class="hero">
-    <div class="hero-id">
-      <h1 id="name">{profile.name}</h1>
-      <p class="headline">{profile.headline}</p>
-      <p class="tagline">Engineering decisions, measured.</p>
-      <p class="meta"><span class="meta-part">{profile.location}</span><span class="meta-sep"> · </span><span class="meta-part">{profile.workMode}</span></p>
-    </div>
     <Image
       class="hero-photo"
       src={profilePhoto}
       alt={`Photo of ${profile.name}`}
-      widths={[192, 360]}
-      sizes="(max-width: 640px) 64px, 180px"
+      widths={[128, 192, 360]}
+      sizes="(max-width: 640px) 64px, 160px"
       loading="eager"
     />
-    <ul class="actions" aria-label="Contact and CV">
-      <li><a class="button-primary" href={`mailto:${profile.email}`}>Email me</a></li>
-      <li class="main-nav"><nav aria-label="Main">{mainNav.map((link) => <a href={link.href}>{link.label}</a>)}</nav></li>
-      <li><a href={CV_PDF_PATH} download>Download CV (PDF)</a></li>
-      <li><a href={profile.linkedin.url} rel="me">{profile.linkedin.label}</a></li>
-      <li><a href={profile.github.url} rel="me">{profile.github.label}</a></li>
-    </ul>
+    <div class="hero-id">
+      <h1 id="name">{profile.name}</h1>
+      <Headline class="hero-headline" />
+      <Tagline class="hero-tagline" />
+      <p class="meta"><span class="meta-part">{profile.location}</span><span class="meta-sep"> · </span><span class="meta-part">{profile.workMode}</span></p>
+    </div>
+    <div class="actions">
+      <p class="buttons">
+        <a class="button-primary" href={`mailto:${profile.email}`}>Email me</a>
+        <a class="button-outline" href={CV_PDF_PATH} download>CV (PDF)</a>
+      </p>
+      <ul class="text-links" aria-label="Pages and profiles">
+        <li class="main-nav"><nav aria-label="Main">{mainNav.map((link) => <a href={link.href}>{link.label}</a>)}</nav></li>
+        <li><a href={profile.linkedin.url} rel="me">{profile.linkedin.label}</a></li>
+        <li><a href={profile.github.url} rel="me">{profile.github.label}</a></li>
+      </ul>
+    </div>
   </section>
 
   <section aria-labelledby="about">
     <h2 id="about">About</h2>
-    <p class="lede">{summary[0]}</p>
-    {
-      agent && (
-        <p>
-          I also build AI agents for businesses as a freelancer, using the Vercel AI SDK. I am building a WhatsApp
-          appointment agent for a dental clinic, which is now running in staging.{' '}
-          <a href={caseStudyPath(agent.id)}>Read the {agent.data.title} case study</a>.
-        </p>
-      )
-    }
+    <p class="lede">{nameSentence}</p>
+    <dl class="glance">
+      <div>
+        <dt>Stack</dt>
+        <dd>{specialties}</dd>
+      </div>
+      {
+        certification && (
+          <div>
+            <dt>Certified</dt>
+            <dd>{certification.name}</dd>
+          </div>
+        )
+      }
+    </dl>
   </section>
 
   <section aria-labelledby="selected-work">
@@ -74,7 +91,7 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
               {study.data.status && <span class="meta status"> · {study.data.status}</span>}
             </h3>
             <p>{study.data.summary}</p>
-            <p class="env">
+            <p class="env stack">
               <span class="stack-label">Stack:</span> {stackLine(study.data.stack)}
             </p>
           </li>
@@ -104,43 +121,53 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
 </BaseLayout>
 
 <style>
-  /* Name and Headline on the left, photo on the right; the actions run full width below. */
+  /* Photo on the left, like a social profile and the Links page; the name, Headline, Tagline, location, and actions in
+     the column on its right. The rest of the page stays one column. Chosen from the prototypes on branch
+     prototype/home-photo-left (variant C). */
   .hero {
     display: grid;
-    grid-template-columns: 1fr 180px;
-    grid-template-areas: 'id photo' 'actions actions';
+    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-areas: 'photo id' 'photo actions';
     gap: 0 2rem;
-    align-items: center;
+    align-items: start;
+  }
+
+  .hero-photo {
+    grid-area: photo;
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    object-fit: cover;
   }
 
   .hero-id {
     grid-area: id;
   }
 
-  /* The Tagline (`.tagline` in global.css) sits right under the Headline. */
-  .hero .headline {
-    margin-bottom: 0.3rem;
+  .hero h1 {
+    margin: 0;
+  }
+
+  .hero-headline {
+    margin: 0.4rem 0 0;
+  }
+
+  .hero-tagline {
+    margin: 0.3rem 0 0.75rem;
   }
 
   .hero .actions {
     grid-area: actions;
   }
 
-  .hero-photo {
-    grid-area: photo;
-    width: 180px;
-    height: 180px;
-    border-radius: 12px;
-  }
-
-  /* Small screens: the photo sits beside the name only, so the Headline, Tagline, and location get the full
-     width. Name, Headline, Tagline, and location then take 1, 1, 1, and 2 lines from 360px wide. At 64px the
-     photo leaves the name a 13px margin before it wraps at 360px. */
+  /* Small screens: the Links page's top. The photo beside the name, then the Headline, Tagline, location, and
+     actions at full width. */
   @media (max-width: 640px) {
     .hero {
-      grid-template-columns: 1fr 64px;
-      grid-template-areas: 'name photo' 'headline headline' 'tagline tagline' 'meta meta' 'actions actions';
+      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-areas: 'photo name' 'headline headline' 'tagline tagline' 'meta meta' 'actions actions';
       gap: 0 1rem;
+      align-items: center;
     }
 
     .hero-id {
@@ -149,19 +176,24 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
 
     .hero h1 {
       grid-area: name;
-      margin: 0;
       font-size: 1.75rem;
     }
 
+    .hero-photo {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+    }
+
     /* Lighter than the name, so the two levels read apart at close sizes. */
-    .hero .headline {
+    .hero-headline {
       grid-area: headline;
-      margin-top: 0.6rem;
+      margin-top: 0.75rem;
       font-size: 1rem;
       font-weight: 500;
     }
 
-    .tagline {
+    .hero-tagline {
       grid-area: tagline;
     }
 
@@ -177,51 +209,93 @@ const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
     .meta-part {
       display: block;
     }
-
-    .hero-photo {
-      width: 64px;
-      height: 64px;
-      border-radius: 10px;
-    }
   }
 
-  .actions {
+  /* Actions as on the Links page: "Email me" and the CV as two buttons of the same width, then a quieter row of text
+     links. */
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 12rem));
+    gap: 0.75rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .buttons a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    border-radius: 10px;
+  }
+
+  .text-links {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 0.25rem 1.25rem;
-    margin: 1.25rem 0 0;
+    margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .actions li + li {
+  .text-links li + li {
     margin-top: 0;
   }
 
-  .actions a:not(.button-primary) {
+  .text-links a {
     display: inline-block;
     padding-block: 0.25rem;
   }
 
   /* Small screens only: the home page has no header there, so the Main navigation lives in the hero. */
-  .actions .main-nav {
+  .text-links .main-nav {
     display: none;
   }
 
   @media (max-width: 640px) {
-    .actions .main-nav {
+    .buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .text-links .main-nav {
       display: list-item;
     }
 
-    /* Space the Main links like the other actions, or they run together ("ExperienceBlog"). */
-    .actions .main-nav nav {
+    /* Space the Main links like the other links, or they run together ("ExperienceBlog"). */
+    .text-links .main-nav nav {
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 1.25rem;
     }
   }
 
+  /* About at a glance: a mono label stacked above each value (one column, no side-by-side rows). */
+  .glance {
+    margin: 0;
+  }
+
+  .glance div + div {
+    margin-top: 0.75rem;
+  }
+
+  .glance dt {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .glance dd {
+    margin: 0.1rem 0 0;
+  }
+
+  /* Small screens: titles and summaries only, so the home reads in one pass. The stack lines stay on wider screens
+     and on each case study page. */
+  @media (max-width: 640px) {
+    .stack {
+      display: none;
+    }
+  }
 
   .timeline {
     margin: 0 0 1rem;

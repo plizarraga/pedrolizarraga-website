@@ -1,0 +1,43 @@
+---
+// The Tagline (GLOSSARY.md) on the monogram's ruler (public/favicon.svg): monospace text in the accent over a 2px
+// line with ticks at both ends and in the middle. Used under the Headline on the home page and the Links page.
+// The page sets its margins through `class`; `...rest` carries the page's style scope.
+const { class: className, ...rest } = Astro.props;
+---
+
+<p class:list={['tagline', className]} {...rest}><span>Engineering decisions, measured.</span></p>
+
+<style>
+  .tagline {
+    position: relative;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  .tagline::before,
+  .tagline::after,
+  .tagline span::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 2px;
+    height: 0.5rem;
+    background: var(--accent);
+  }
+
+  .tagline::before {
+    left: 0;
+  }
+
+  .tagline::after {
+    right: 0;
+  }
+
+  .tagline span::after {
+    left: 50%;
+    height: 0.35rem;
+  }
+</style>
