@@ -6,6 +6,8 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import profilePhoto from '@/assets/profile-photo.jpg';
+import Headline from '@/components/identity/Headline.astro';
+import Tagline from '@/components/identity/Tagline.astro';
 import LinkIcon from '@/components/links/LinkIcon.astro';
 import LatestPostCard from '@/components/post/LatestPostCard.astro';
 import { profile } from '@/data/cv';
@@ -13,8 +15,6 @@ import { cvLink, emailLink, linksPage, socialLinks, workLinks } from '@/data/lin
 import { getPosts } from '@/lib/post/collection';
 
 const [latest] = await getPosts();
-/** The Headline with each side of "|" kept on one line, so a narrow screen breaks it at the bar, not in "Full-Stack". */
-const [role, focus] = profile.headline.split(' | ');
 ---
 
 <BaseLayout title={linksPage.title} description={linksPage.description} path="/links" bare>
@@ -23,9 +23,8 @@ const [role, focus] = profile.headline.split(' | ');
       <Image class="photo" src={profilePhoto} alt={`Photo of ${profile.name}`} widths={[64, 128]} sizes="64px" loading="eager" />
       <h1>{profile.name}</h1>
     </div>
-    <p class="headline"><span class="nowrap">{role} |</span> <span class="nowrap">{focus}</span></p>
-    {/* The ruler from the monogram (public/favicon.svg): one line with three ticks, and the Tagline on it. */}
-    <p class="ruler tagline"><span>Engineering decisions, measured.</span></p>
+    <Headline class="links-headline" />
+    <Tagline class="links-tagline" />
     <p class="intro">{linksPage.intro}</p>
 
     {latest && <LatestPostCard post={latest} />}
@@ -95,42 +94,14 @@ const [role, focus] = profile.headline.split(' | ');
     font-size: 1.6rem;
   }
 
-  .headline {
+  .links-headline {
     margin: 0.75rem 0 0;
     font-size: 1rem;
     font-weight: 500;
   }
 
-  /* The Tagline on a hairline with ticks at both ends and the middle, like the monogram's ruler. */
-  .ruler {
-    position: relative;
+  .links-tagline {
     margin: 0.3rem 0 0;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--accent);
-  }
-
-  .ruler::before,
-  .ruler::after,
-  .ruler span::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    width: 2px;
-    height: 0.5rem;
-    background: var(--accent);
-  }
-
-  .ruler::before {
-    left: 0;
-  }
-
-  .ruler::after {
-    right: 0;
-  }
-
-  .ruler span::after {
-    left: 50%;
-    height: 0.35rem;
   }
 
   .intro {
@@ -207,13 +178,6 @@ const [role, focus] = profile.headline.split(' | ');
     gap: 0.5rem;
     min-height: 3rem;
     border-radius: 10px;
-  }
-
-  .button-outline {
-    border: 1.5px solid var(--accent);
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: none;
   }
 
   /* Social last, quieter than the work links: round icons centered under a hairline, 48px each. The icon is the
