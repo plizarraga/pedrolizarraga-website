@@ -21,7 +21,7 @@ const [latest] = await getPosts();
   <div class="page">
     <div class="id">
       <Image class="photo" src={profilePhoto} alt={`Photo of ${profile.name}`} widths={[64, 128]} sizes="64px" loading="eager" />
-      <h1>{profile.name}</h1>
+      <h1 class="identity-name">{profile.name}</h1>
     </div>
     <Headline class="links-headline" />
     <Tagline class="links-tagline" />
@@ -87,7 +87,6 @@ const [latest] = await getPosts();
 
   h1 {
     margin: 0;
-    font-size: 1.6rem;
   }
 
   .links-headline {
