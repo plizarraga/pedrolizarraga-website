@@ -265,7 +265,7 @@ main {
   text-decoration: none;
 }
 
-/* Its outlined companion, for the CV next to "Email me" on the home page and the Links page. */
+/* Its outlined companion, for the CV next to "Email me" on the home page. */
 .button-outline {
   display: inline-block;
   padding: 0.5rem 0.95rem;

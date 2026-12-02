@@ -1,7 +1,7 @@
 ---
 // The Links page (GLOSSARY.md): the first link in social bios such as Instagram, read on a phone. A standalone page,
 // with no site header or footer. From top to bottom: photo and name, the Headline, the Tagline on the monogram's ruler,
-// one opening sentence, the latest post, the work links as stacked cards, Email and CV, and the social profiles as
+// one opening sentence, the latest post, the work links as stacked cards, email, and the social profiles as
 // round icons, YouTube last. Chosen from the prototypes on branch prototype/links-variants (variant D).
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -11,7 +11,7 @@ import Tagline from '@/components/identity/Tagline.astro';
 import LinkIcon from '@/components/links/LinkIcon.astro';
 import LatestPostCard from '@/components/post/LatestPostCard.astro';
 import { profile } from '@/data/cv';
-import { cvLink, emailLink, linksPage, socialLinks, workLinks } from '@/data/links';
+import { emailLink, linksPage, socialLinks, workLinks } from '@/data/links';
 import { getPosts } from '@/lib/post/collection';
 
 const [latest] = await getPosts();
@@ -49,10 +49,6 @@ const [latest] = await getPosts();
       <a class="contact-button button-primary" href={emailLink.href}>
         <LinkIcon name={emailLink.icon} size={20} />
         {emailLink.label}
-      </a>
-      <a class="contact-button button-outline" href={cvLink.href} download>
-        <LinkIcon name={cvLink.icon} size={20} />
-        {cvLink.label}
       </a>
     </p>
 
@@ -163,11 +159,9 @@ const [latest] = await getPosts();
     overflow-wrap: anywhere;
   }
 
-  /* Email and CV side by side, the same size: "Email me" solid, the CV outlined. */
+  /* The contact button spans the same width as the work cards. */
   .contact {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
     margin: 0.75rem 0 0;
   }
 
