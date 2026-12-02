@@ -43,7 +43,7 @@ const [certification] = certifications;
       loading="eager"
     />
     <div class="hero-id">
-      <h1 id="name">{profile.name}</h1>
+      <h1 id="name" class="identity-name">{profile.name}</h1>
       <Headline class="hero-headline" />
       <Tagline class="hero-tagline" />
       <p class="meta"><span class="meta-part">{profile.location}</span><span class="meta-sep"> · </span><span class="meta-part">{profile.workMode}</span></p>
@@ -176,7 +176,6 @@ const [certification] = certifications;
 
     .hero h1 {
       grid-area: name;
-      font-size: 1.75rem;
     }
 
     .hero-photo {
