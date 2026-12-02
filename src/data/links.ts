@@ -4,9 +4,8 @@
  * live only here and stay out of `llms.txt` and the JSON-LD `sameAs`.
  */
 import { profile } from '@/data/cv';
-import { CV_PDF_PATH } from '@/lib/site';
 
-export type LinkIconName = 'site' | 'linkedin' | 'github' | 'blog' | 'mail' | 'cv' | 'x' | 'instagram' | 'youtube';
+export type LinkIconName = 'site' | 'linkedin' | 'github' | 'blog' | 'mail' | 'x' | 'instagram' | 'youtube';
 
 export interface LinkItem {
   label: string;
@@ -21,21 +20,19 @@ export interface LinkItem {
 /** Title, meta description, and the opening sentence, which names the owner and what he does (README "Content rules"). */
 export const linksPage = {
   title: `Links · ${profile.name}`,
-  description: `${profile.name}, ${profile.jobTitle}: website, LinkedIn, GitHub, blog, email, CV, and social profiles.`,
+  description: `${profile.name}, ${profile.jobTitle}: website, LinkedIn, GitHub, blog, email, and social profiles.`,
   intro: `I'm ${profile.name}, a ${profile.jobTitle}. Start with my work, or email me.`,
 };
 
 /** Where a recruiter or a client judges the owner's work, most relevant first. */
 export const workLinks: LinkItem[] = [
-  { label: 'Website', detail: 'Experience, case studies, and CV', href: '/', icon: 'site' },
+  { label: 'Website', detail: 'Experience and case studies', href: '/', icon: 'site' },
   { label: profile.linkedin.label, detail: 'pedro-lizarraga-brambila', href: profile.linkedin.url, icon: 'linkedin', me: true },
   { label: profile.github.label, detail: 'plizarraga', href: profile.github.url, icon: 'github', me: true },
   { label: 'Blog', detail: 'The decisions behind my projects', href: '/blog', icon: 'blog' },
 ];
 
 export const emailLink: LinkItem = { label: 'Email me', detail: profile.email, href: `mailto:${profile.email}`, icon: 'mail' };
-
-export const cvLink: LinkItem = { label: 'CV (PDF)', detail: 'Download', href: CV_PDF_PATH, icon: 'cv' };
 
 /** Social profiles, least professional last: YouTube closes the page. */
 export const socialLinks: LinkItem[] = [
