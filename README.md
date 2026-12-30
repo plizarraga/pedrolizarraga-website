@@ -140,11 +140,11 @@ Every post looks and reads the same. To change a rule, change this list and the 
 
 ### Syncing the CV Master
 
-The **CV Master** is `master/CV_MASTER.md` in the private career repo, expected at `../career` next to this one. Edit the master first, never `src/data/cv.ts` alone: `pnpm run check:cv-master` fails when a bullet in `cv.ts` is not word for word in the master. `pnpm run deploy` runs it (skipped when `../career` is absent, as in CI).
+The **CV Master** is `master/CV_MASTER.md` in the private career repo, expected at `../../career`. Edit the master first, never `src/data/cv.ts` alone: `pnpm run check:cv-master` fails when a bullet in `cv.ts` is not word for word in the master. `pnpm run deploy` runs it (skipped when `../../career` is absent, as in CI).
 
-1. In `../career`, change `master/CV_MASTER.md`, then the same lines in `applications/*-website/CV.md` and `applications/*-general-purpose/CV.md`, and rebuild their DOCX and PDF (see that repo's `CLAUDE.md`). Open a PR there.
+1. In `../../career`, change `master/CV_MASTER.md`, then the same lines in `applications/*-website/CV.md` and `applications/*-general-purpose/CV.md`, and rebuild their DOCX and PDF (see that repo's `CLAUDE.md`). Open a PR there.
 2. Here, change `src/data/cv.ts` and the case studies in `src/content/case-studies/` to match.
-3. Copy `../career/applications/*-website/Pedro_Lizarraga_CV.pdf` to `public/pedro-lizarraga-cv.pdf`.
+3. Copy `../../career/applications/*-website/Pedro_Lizarraga_CV.pdf` to `public/pedro-lizarraga-cv.pdf`.
 4. Open a PR, merge it, then deploy (see [Deployment](#deployment)).
 
 ## Repository structure
