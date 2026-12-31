@@ -49,17 +49,19 @@ const { title, summary, published } = post.data;
 
   .kicker {
     color: var(--accent);
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .title {
     margin-top: 0.2rem;
+    font-family: var(--font-title);
     font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.3;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+    word-spacing: 0.08em;
+    text-wrap: balance;
   }
 
   .title a {
