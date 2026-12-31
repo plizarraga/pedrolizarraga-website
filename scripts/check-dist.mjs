@@ -19,7 +19,7 @@ const SPANISH_ROOT = '/es';
 /** What a link from a Spanish page says when it leads to a page that is only in English. */
 const ENGLISH_ONLY_NOTE = 'en inglés';
 /** The pages that stay in English on purpose (README "Two languages"). Every other page needs its Spanish version. */
-const ENGLISH_ONLY = ['/404', '/blog/state-machine-to-guarded-agent'];
+const ENGLISH_ONLY = ['/404'];
 
 const failures = [];
 const fail = (where, message) => failures.push(`${where}: ${message}`);

@@ -117,7 +117,7 @@ The site is in English, and in Spanish under `/es` with the same slug: `/experie
 These stay in English on purpose:
 
 - In both languages: the **Headline**, the **Tagline**, job titles, technology names, the CV PDF, and the Open Graph image. On a Spanish page, the link to the PDF says "en inglés".
-- With no Spanish version: the 404 page and the post `state-machine-to-guarded-agent`. They are the `ENGLISH_ONLY` list in [`scripts/check-dist.mjs`](scripts/check-dist.mjs). The Spanish pages list that post with its English title and "(en inglés)".
+- With no Spanish version: the 404 page. It is the `ENGLISH_ONLY` list in [`scripts/check-dist.mjs`](scripts/check-dist.mjs). A post waiting for its translation would join it, and the Spanish pages would list it with its English title and "(en inglés)".
 
 Both languages share the page components in `src/components/`, which take a `lang`, and the facts: dates, links, `published`, and `caseStudy` live only in the English files. The words live here:
 
