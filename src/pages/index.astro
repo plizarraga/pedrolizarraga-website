@@ -18,11 +18,11 @@ const caseStudies = await getCaseStudies();
 /** Short stack line: the first seven technology names. */
 const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
 
-// About: the name sentence (README "Name in the first sentence"), then the rest of the summary as two labeled lines,
-// both read from the CV Master data, never retyped. The build fails if the summary changes shape.
-const [nameSentence] = summary[0].split(/(?<=\.)\s+/);
-const specialties = summary[0].match(/I specialize in (.+?), and I hold/)?.[1];
-if (!specialties) throw new Error('summary[0] no longer reads "I specialize in …, and I hold": update the About Stack line.');
+// About: the summary up to its stack sentence, which opens with the name (README "Name in the first sentence"), then the
+// stack and the certification as two labeled lines. All of it is read from the CV Master data, never retyped. The build
+// fails if the summary changes shape.
+const [, intro, stack] = summary[0].match(/^(.+?) I build web applications with (.+?), and I hold/) ?? [];
+if (!intro || !stack) throw new Error('summary[0] no longer reads "… I build web applications with …, and I hold": update the About section.');
 const [certification] = certifications;
 ---
 
@@ -63,11 +63,11 @@ const [certification] = certifications;
 
   <section aria-labelledby="about">
     <h2 id="about">About</h2>
-    <p class="lede">{nameSentence}</p>
+    <p class="lede">{intro}</p>
     <dl class="glance">
       <div>
         <dt>Stack</dt>
-        <dd>{specialties}</dd>
+        <dd>{stack}</dd>
       </div>
       {
         certification && (
