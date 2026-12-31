@@ -5,10 +5,13 @@
   --muted: #4c5d64;
   --border: #d6e1e3;
   --accent: #0a6c74;
-  --measure: 68ch;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* A full line of body text is about 80 characters on desktop. In `rem`, not `ch`, so the column keeps its width when
+     the web font replaces the fallback. */
+  --measure: 39.25rem;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Three fonts, declared in astro.config.mjs: `--font-title` (Bitter) for headings and the name, `--font-text`
+     (Atkinson Hyperlegible Next) for all other text, and `--font-mono` (JetBrains Mono) for code only. */
+  font-family: var(--font-text);
   font-size: 112.5%;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
@@ -75,14 +78,17 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.25;
   margin: 0 0 0.5rem;
+  font-family: var(--font-title);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.008em;
   text-wrap: balance;
 }
 
 h1 {
   font-size: clamp(2rem, 1.4rem + 3vw, 2.75rem);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.012em;
 }
 
 @media (max-width: 640px) {
@@ -92,12 +98,18 @@ h1 {
 }
 
 h2 {
-  font-size: 1.35rem;
+  font-size: 1.6rem;
   margin-top: 2.75rem;
 }
 
+/* Looser than the larger headings, so an underlined title that wraps keeps its lines apart. */
+h3,
+h4 {
+  line-height: 1.2;
+}
+
 h3 {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   margin-top: 2.25rem;
 }
 
@@ -145,7 +157,8 @@ main {
 
 .site-header .home {
   margin-right: auto;
-  font-weight: 650;
+  font-family: var(--font-title);
+  font-weight: 700;
   color: var(--fg);
   text-decoration: none;
 }
@@ -189,8 +202,8 @@ main {
   }
 
   .site-header .home {
-    font-family: var(--mono);
-    font-size: 0.8rem;
+    font-family: var(--font-text);
+    font-size: 0.9rem;
     font-weight: 400;
     color: var(--accent);
   }
@@ -200,7 +213,6 @@ main {
   }
 }
 
-/* Font sizes go on the children: a smaller font on `.container` would shrink its `ch`-based width. */
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: 2rem;
@@ -235,11 +247,10 @@ main {
 .footer-label {
   margin: 0 0 0.5rem;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: normal;
 }
 
 .footer-columns ul {
@@ -295,13 +306,15 @@ main {
 }
 
 
-/* Secondary text (locations, dates, stack lines) is monospace, so it reads apart from the prose. */
+/* Secondary text (locations, dates, stack lines) is smaller and muted, so it reads apart from the prose. It names its
+   font because it also sits inside headings (`.status`). */
 .meta,
 .env {
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
 }
 
 .meta {
@@ -346,7 +359,6 @@ main {
 
 .stack-label {
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -379,7 +391,7 @@ main {
 /* Post bodies: code and tables. Code keeps its line breaks and scrolls sideways; Shiki gives each block
    `tabindex="0"`, so the keyboard can scroll it too. */
 .post code {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 0.875em;
 }
 
@@ -395,6 +407,13 @@ main {
 
 .post pre code {
   font-size: 0.8rem;
+}
+
+/* Wider than the text on desktop, so a code line of 80 characters (README "Post format") fits without scrolling. */
+@media (min-width: 800px) {
+  .post > pre {
+    margin-inline: -2rem;
+  }
 }
 
 /* Syntax colors from the Shiki themes in astro.config.mjs, on the site's own background. */
@@ -434,6 +453,29 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+/* Phones: a four-column table is wider than the screen unless the longest words of its first column can break. */
+@media (max-width: 640px) {
+  .post table {
+    font-size: 0.85rem;
+  }
+
+  .post th,
+  .post td {
+    padding-right: 0.35rem;
+  }
+
+  .post th:last-child,
+  .post td:last-child {
+    padding-right: 0;
+  }
+
+  .post td:first-child {
+    min-width: 5.4em;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* A post's table of contents: its `##` sections, as a compact numbered list between the lede and the body. */
 .toc {
   margin: 1.5rem 0 2rem;
@@ -444,11 +486,10 @@ main {
 .toc .toc-title {
   margin: 0 0 0.4rem;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: normal;
 }
 
 .toc ol {

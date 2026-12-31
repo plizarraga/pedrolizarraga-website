@@ -13,7 +13,7 @@ Pedro Lizárraga's personal-brand website: who he is, what he has built, and how
 - **Built for LLMs**: a [`/llms.txt`](https://pedrolizarraga.com/llms.txt) index and a Markdown copy of every page, such as [`/experience.md`](https://pedrolizarraga.com/experience.md).
 - **One source of truth**: every fact comes from the owner's CV Master. See [Content rules](#content-rules).
 - **Checked for accessibility on every build**: each page passes axe-core's WCAG 2.2 A and AA rules, including color contrast, in light and dark mode at desktop and phone widths.
-- **Document-style design**: one column, system fonts, one accent color, and automatic dark mode.
+- **Document-style design**: one column, one accent color, and automatic dark mode. Bitter for headings, Atkinson Hyperlegible Next for text, and JetBrains Mono for code, all served from the site itself.
 
 ## Tech stack
 
@@ -70,7 +70,7 @@ Pedro Lizárraga's personal-brand website: who he is, what he has built, and how
 | `pnpm check` | Type-checks `.astro` and `.ts` files |
 | `pnpm build` | Runs `astro check` and `check:posts`, builds the site into `dist/`, then runs `check:dist` and `check:a11y` |
 | `pnpm check:posts` | Checks the Markdown source of every post against [Post format](#post-format) |
-| `pnpm check:dist` | Checks the built site in `dist/`: one `<h1>`, titles and descriptions within length, the Headline verbatim in the home `<title>` and every `og:image:alt`, canonicals, JSON-LD (dates with time and offset), sitemap, Markdown copies, internal links, `<link>` files, `favicon.ico` and `apple-touch-icon.png` |
+| `pnpm check:dist` | Checks the built site in `dist/`: one `<h1>`, titles and descriptions within length, the Headline verbatim in the home `<title>` and every `og:image:alt`, canonicals, JSON-LD (dates with time and offset), sitemap, Markdown copies, internal links, `<link>` files, two preloaded fonts per page, no CSS file or font from another host, `favicon.ico` and `apple-touch-icon.png` |
 | `pnpm check:a11y` | Runs axe-core on every page in `dist/`, in light and dark mode at desktop and phone widths, and fails on any WCAG 2.2 A or AA violation, including color contrast, and on links that touch on the same line |
 | `pnpm screenshot <route> [--phone] [--dark] [--full] [--selector <css>] [--out <file>]` | Builds, then saves a PNG of one page as a visitor sees it, in `.screenshots/` by default. Use it to check a visual change. To shoot a server that is already running, such as `pnpm dev` for a prototype, run `node scripts/screenshot.mjs "<route>?<query>" --origin http://localhost:4321` |
 | `pnpm preview` | Builds and serves `dist/` with `wrangler dev`, the local Workers runtime |
@@ -163,6 +163,7 @@ pedrolizarraga-website/
 │   │   ├── post/          # LatestPostCard (Links page)
 │   │   ├── links/         # LinkIcon (Links page)
 │   │   └── DateRange.astro
+│   ├── assets/fonts/      # The site's fonts, one folder per family with its license
 │   ├── assets/post/       # Post diagrams: one folder per post, SVG only (see Post format)
 │   ├── content/           # case-studies/*.md and posts/*.md: one file per case study or post
 │   ├── data/              # cv.ts (all CV content), navigation.ts, links.ts (the Links page)
@@ -173,7 +174,7 @@ pedrolizarraga-website/
 │   │   └── *.ts           # Generic: site URLs, dates, JSON-LD serializer, last updated date
 │   ├── styles/            # global.css
 │   └── content.config.ts  # Case study and post frontmatter schemas
-├── astro.config.mjs       # Site URL, sitemap, URL format
+├── astro.config.mjs       # Site URL, sitemap, URL format, fonts
 ├── wrangler.jsonc         # Worker name, assets, custom domain
 └── GLOSSARY.md            # Terms used in code and content
 ```
@@ -184,10 +185,10 @@ The site has no environment variables. These files hold the settings you may cha
 
 | File | Settings |
 | --- | --- |
-| [`astro.config.mjs`](astro.config.mjs) | `site` (production URL), `trailingSlash: 'never'`, and `build.format: 'file'`, which serve pages at `/experience` with no trailing slash |
+| [`astro.config.mjs`](astro.config.mjs) | `site` (production URL), `trailingSlash: 'never'`, and `build.format: 'file'`, which serve pages at `/experience` with no trailing slash. `fonts` lists the font files and their fallbacks |
 | [`src/lib/site.ts`](src/lib/site.ts) | The CV PDF path and the Open Graph image. It reads the production URL from `site` in `astro.config.mjs` |
 | [`wrangler.jsonc`](wrangler.jsonc) | Worker name, the `dist` assets folder, the 404 page, and the custom domain |
-| [`public/_headers`](public/_headers) | Security headers, and the canonical `Link` header of each Markdown copy |
+| [`public/_headers`](public/_headers) | Security headers, the long cache of the hashed files in `/_astro/`, and the canonical `Link` header of each Markdown copy |
 
 > [!IMPORTANT]
 > A new page with a Markdown copy needs its own rule in `public/_headers`, so the copy points to the HTML page as canonical. `check:dist` fails the build when the rule is missing.

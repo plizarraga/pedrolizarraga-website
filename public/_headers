@@ -2,6 +2,10 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+# Fonts, CSS and images built by Astro: the file name has a hash of the content, so a copy never goes stale.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Markdown copies for LLMs and agents. The Link header names the HTML page as the canonical
 # version, so search engines do not index the copy as a duplicate. Add a rule here for every new page.
 /experience.md

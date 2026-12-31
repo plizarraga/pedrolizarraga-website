@@ -9,6 +9,8 @@ const dist = resolve(root, process.argv[2] ?? 'dist');
 const MAX_TITLE = 60;
 const MAX_DESCRIPTION = 160;
 const MAX_KEYWORD = 30;
+/** Bitter and Atkinson Hyperlegible Next, upright: the two files every page needs (src/layouts/BaseLayout.astro). */
+const PRELOADED_FONTS = 2;
 /** Google's structured data reports flag a date without a time and offset ("2026-11-11") as invalid. */
 const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const DATE_KEYS = ['datePublished', 'dateModified'];
@@ -62,6 +64,14 @@ const headline = decode(headlineHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' '
 if (!headline) fail('/index.html', 'no <p class="headline"> to read the Headline from');
 else if (!decode(homeHtml.match(/<title>([^<]*)<\/title>/)?.[1] ?? '').includes(headline)) {
   fail('/index.html', `<title> does not contain the Headline verbatim: "${headline}"`);
+}
+
+/** Every `url()` in the CSS points at a file in dist, never at another host such as Google Fonts. */
+function checkCssUrls(where, css) {
+  for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+    if (!url.startsWith('data:') && !exists.has(url.split(/[#?]/)[0])) fail(where, `CSS loads a file that is not in dist: ${url}`);
+  }
+  if (/@import/.test(css)) fail(where, 'CSS has an @import');
 }
 
 for (const page of pages) {
@@ -138,7 +148,13 @@ for (const page of pages) {
   for (const [, href] of html.matchAll(/<link[^>]+href="(\/[^"]*)"/g)) {
     if (!exists.has(href.split(/[#?]/)[0])) fail(where, `<link> points at a file missing from dist: ${href}`);
   }
+
+  // Fonts are self-hosted: only the two files every page needs are preloaded, and each file a page can load is in dist.
+  const fontPreloads = (html.match(/<link[^>]+as="font"[^>]*>/g) ?? []).length;
+  if (fontPreloads !== PRELOADED_FONTS) fail(where, `expected ${PRELOADED_FONTS} preloaded fonts, found ${fontPreloads}`);
+  checkCssUrls(where, [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(([, css]) => css).join('\n'));
 }
+for (const sheet of all.filter((path) => path.endsWith('.css'))) checkCssUrls(sheet, read(join(dist, sheet)));
 
 // Browsers, feed readers and link previews request these at the root even when no page links them.
 for (const icon of ['/favicon.ico', '/apple-touch-icon.png']) {
