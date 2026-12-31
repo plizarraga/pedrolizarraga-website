@@ -1,11 +1,14 @@
 import profilePhoto from '@/assets/profile-photo.jpg';
-import { certifications, education, knowsAbout, profile } from '@/data/cv';
+import { certifications, education } from '@/data/cv';
+import { cvIn } from '@/lib/cv/localized';
+import { localePath, type Lang } from '@/lib/i18n/languages';
 import type { JsonLd } from '@/lib/json-ld';
 import { lastModified } from '@/lib/last-updated';
 import { absoluteUrl } from '@/lib/site';
 
-/** The schema.org `Person` that every page is about. */
-export function personSchema(): JsonLd {
+/** The schema.org `Person` that every page is about: one entity (`@id`), described in the page's language. */
+export function personSchema(lang: Lang = 'en'): JsonLd {
+  const { profile, knowsAbout } = cvIn(lang);
   const apollo = certifications.find((c) => c.issuer === 'Apollo GraphQL');
 
   return {
@@ -44,15 +47,18 @@ export function personSchema(): JsonLd {
  * JSON-LD for the home page: the `ProfilePage` (Google's profile page guidelines) and the `WebSite`,
  * whose `name` is the site name Google shows above results instead of the bare domain.
  */
-export function homePageSchema(): JsonLd {
+export function homePageSchema(lang: Lang = 'en'): JsonLd {
+  const { profile } = cvIn(lang);
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'ProfilePage',
-        url: absoluteUrl('/'),
+        url: absoluteUrl(localePath('/', lang)),
+        ...(lang !== 'en' && { inLanguage: lang }),
         dateModified: lastModified,
-        mainEntity: personSchema(),
+        mainEntity: personSchema(lang),
       },
       {
         '@type': 'WebSite',
@@ -65,14 +71,15 @@ export function homePageSchema(): JsonLd {
   };
 }
 
-/** `WebPage` about Pedro, for pages other than the home page. */
-export function webPageSchema(path: string, name: string): JsonLd {
+/** `WebPage` about Pedro, for pages other than the home page, from the page's English path. */
+export function webPageSchema(path: string, name: string, lang: Lang = 'en'): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    url: absoluteUrl(path),
+    url: absoluteUrl(localePath(path, lang)),
     name,
+    ...(lang !== 'en' && { inLanguage: lang }),
     dateModified: lastModified,
-    about: personSchema(),
+    about: personSchema(lang),
   };
 }

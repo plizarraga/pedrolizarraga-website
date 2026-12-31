@@ -1,0 +1,103 @@
+---
+// The full CV, in either language. Rendered by `src/pages/experience.astro` and `src/pages/es/experience.astro`.
+import ProjectEntry from '@/components/cv/ProjectEntry.astro';
+import RoleEntry from '@/components/cv/RoleEntry.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { text } from '@/data/text';
+import { cvIn } from '@/lib/cv/localized';
+import { EXPERIENCE_PATH, experienceMarkdownPath } from '@/lib/cv/paths';
+import { webPageSchema } from '@/lib/cv/structured-data';
+import { formatPartialDate } from '@/lib/dates';
+import type { Lang } from '@/lib/i18n/languages';
+import { CV_PDF_PATH } from '@/lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = text[lang].experiencePage;
+const { profile, summary, skills, roles, selectedProjects, certifications, education, spokenLanguages } = cvIn(lang);
+const markdownPath = experienceMarkdownPath(lang);
+---
+
+<BaseLayout title={t.title} description={t.description} {lang} path={EXPERIENCE_PATH} jsonLd={webPageSchema(EXPERIENCE_PATH, t.title, lang)} {markdownPath}>
+  <h1>{text[lang].nav.experience}</h1>
+  {
+    lang === 'en' ? (
+      <p class="lede">
+        My full CV, also available as a <a href={CV_PDF_PATH} download>PDF</a> and as <a href={markdownPath}>Markdown</a>.
+        I'm based in {profile.location}, and I work remotely.
+      </p>
+    ) : (
+      <p class="lede">
+        Mi CV completo, también disponible como <a href={CV_PDF_PATH} hreflang="en" download>PDF en inglés</a> y en <a href={markdownPath}>Markdown</a>.
+        Vivo en {profile.location}, y trabajo de forma remota.
+      </p>
+    )
+  }
+
+  <section aria-labelledby="summary">
+    <h2 id="summary">{t.summary}</h2>
+    {summary.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
+
+  <section aria-labelledby="skills">
+    <h2 id="skills">{t.skills}</h2>
+    <ul>
+      {
+        skills.map((group) => (
+          <li>
+            <strong>{group.label}:</strong> {group.items.join(', ')}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="roles">
+    <h2 id="roles">{t.roles}</h2>
+    <div class="entries">
+      {roles.map((role) => <RoleEntry {role} {lang} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="projects">
+    <h2 id="projects">{t.projects}</h2>
+    <div class="entries">
+      {selectedProjects.map((project) => <ProjectEntry project={project} level={3} {lang} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="certifications">
+    <h2 id="certifications">{t.certifications}</h2>
+    <ul>
+      {
+        certifications.map((c) => (
+          <li>
+            {c.name} · {c.issuer}
+            {c.date && (
+              <>
+                {' · '}
+                <time datetime={c.date}>{formatPartialDate(c.date, lang)}</time>
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">{t.education}</h2>
+    <p>
+      {education.degree} · {education.institution} · {education.location} ·{' '}
+      <time datetime={education.start}>{education.start}</time>–<time datetime={education.end}>{education.end}</time>
+    </p>
+  </section>
+
+  <section aria-labelledby="languages">
+    <h2 id="languages">{t.languages}</h2>
+    <p>{spokenLanguages.join(', ')}</p>
+  </section>
+</BaseLayout>

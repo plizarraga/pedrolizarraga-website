@@ -5,7 +5,7 @@ import { postMarkdown } from '@/lib/post/markdown';
 export const getStaticPaths = (async () =>
   (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
 
-export const GET: APIRoute = ({ props }) => {
+export const GET: APIRoute = async ({ props }) => {
   const { post } = props as InferGetStaticPropsType<typeof getStaticPaths>;
-  return new Response(postMarkdown(post));
+  return new Response(await postMarkdown(post));
 };

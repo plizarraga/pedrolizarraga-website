@@ -1,0 +1,55 @@
+---
+// The blog index, in either language. Rendered by `src/pages/blog/index.astro` and `src/pages/es/blog/index.astro`.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostTitle from '@/components/post/PostTitle.astro';
+import { profile } from '@/data/cv';
+import { text } from '@/data/text';
+import { formatDay } from '@/lib/dates';
+import type { Lang } from '@/lib/i18n/languages';
+import { getListedPosts } from '@/lib/post/collection';
+import { BLOG_PATH } from '@/lib/post/paths';
+import { blogSchema } from '@/lib/post/structured-data';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = text[lang].blogPage;
+const posts = await getListedPosts(lang);
+const title = `${text[lang].nav.blog} · ${profile.name}`;
+---
+
+<BaseLayout {title} description={t.description} {lang} path={BLOG_PATH} jsonLd={blogSchema(posts, title, lang)}>
+  <h1>{text[lang].nav.blog}</h1>
+  <p class="lede">{t.lede}</p>
+
+  <ul class="entries">
+    {
+      posts.map(({ post, lang: postLang }) => (
+        <li class="entry">
+          <h2>
+            <PostTitle {post} {postLang} {lang} />
+          </h2>
+          <p class="meta">
+            <time datetime={post.data.published}>{formatDay(post.data.published, lang)}</time>
+          </p>
+          <p lang={postLang === lang ? undefined : postLang}>{post.data.summary}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .entry > h2 {
+    margin: 0 0 0.15rem;
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .entry > h2 a {
+    display: inline-block;
+    padding-block: 0.2rem;
+  }
+</style>

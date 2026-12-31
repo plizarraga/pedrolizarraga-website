@@ -1,62 +1,12 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import { render } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import CaseStudyLink from '@/components/case-study/CaseStudyLink.astro';
-import { profile } from '@/data/cv';
-import { getCaseStudy } from '@/lib/case-study/collection';
-import { caseStudyPath } from '@/lib/case-study/paths';
-import { formatDay } from '@/lib/dates';
+import PostPage from '@/components/post/PostPage.astro';
 import { getPosts } from '@/lib/post/collection';
-import { BLOG_PATH, postMarkdownPath, postPath } from '@/lib/post/paths';
-import { postSchema } from '@/lib/post/structured-data';
-import { tocSections } from '@/lib/post/toc';
 
 export const getStaticPaths = (async () =>
-  (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
+  (await getPosts('en')).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
 
 const { post } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
-const { data } = post;
-const { Content, headings } = await render(post);
-const sections = tocSections(headings);
-/** The name is dropped from long titles so search results do not truncate them (about 60 characters). */
-const fullTitle = `${data.title} · ${profile.name}`;
-const title = fullTitle.length <= 60 ? fullTitle : data.title;
-/** Named under the title too, so a reader who lands on the post sees its project before the body. */
-const study = data.caseStudy ? await getCaseStudy(data.caseStudy) : undefined;
 ---
 
-<BaseLayout {title} description={data.summary} path={postPath(post.id)} jsonLd={postSchema(post)} markdownPath={postMarkdownPath(post.id)}>
-  <article class="post">
-    <h1>{data.title}</h1>
-    <p class="meta">
-      <a href="/">{profile.name}</a> · <time datetime={data.published}>{formatDay(data.published)}</time>
-      {data.updated && <> · Updated <time datetime={data.updated}>{formatDay(data.updated)}</time></>}
-      {study && <> · Case study: <a href={caseStudyPath(study.id)}>{study.data.title}</a></>}
-    </p>
-    <p class="lede">{data.summary}</p>
-
-    {
-      sections.length > 0 && (
-        <nav class="toc" aria-labelledby="toc-title">
-          <h2 id="toc-title" class="toc-title">Contents</h2>
-          <ol>
-            {sections.map((section) => (
-              <li>
-                <a href={`#${section.slug}`}>{section.text}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-
-    <Content />
-
-    {data.caseStudy && <CaseStudyLink slug={data.caseStudy} />}
-
-    <p class="more-links">
-      <a href={BLOG_PATH}>All posts</a> · <a href={postMarkdownPath(post.id)}>Markdown</a>
-    </p>
-  </article>
-</BaseLayout>
+<PostPage {post} lang="en" />

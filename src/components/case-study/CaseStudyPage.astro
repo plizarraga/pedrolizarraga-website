@@ -1,0 +1,92 @@
+---
+// A case study, in either language. Rendered by `src/pages/work/[slug].astro` and `src/pages/es/work/[slug].astro`.
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DateRange from '@/components/DateRange.astro';
+import LocalLink from '@/components/i18n/LocalLink.astro';
+import PostTitle from '@/components/post/PostTitle.astro';
+import { profile } from '@/data/cv';
+import { text } from '@/data/text';
+import type { CaseStudy } from '@/lib/case-study/collection';
+import { caseStudyMarkdownPath, caseStudyPath } from '@/lib/case-study/paths';
+import { caseStudySchema } from '@/lib/case-study/structured-data';
+import { EXPERIENCE_PATH } from '@/lib/cv/paths';
+import { formatDay } from '@/lib/dates';
+import type { Lang } from '@/lib/i18n/languages';
+import { getPostsAbout } from '@/lib/post/collection';
+
+interface Props {
+  study: CaseStudy;
+  lang: Lang;
+}
+
+const { study, lang } = Astro.props;
+const t = text[lang].caseStudyPage;
+const { data } = study;
+const { Content } = await render(study);
+const posts = await getPostsAbout(study.id, lang);
+const markdownPath = caseStudyMarkdownPath(study.id, lang);
+/** The longest form that fits a search result (about 60 characters): the name goes first, then the kind of page. */
+const titles = [`${data.title}: ${t.kind} · ${profile.name}`, `${data.title}: ${t.kind}`, data.title];
+const title = titles.find((candidate) => candidate.length <= 60) ?? data.title;
+---
+
+<BaseLayout
+  {title}
+  description={data.summary}
+  {lang}
+  path={caseStudyPath(study.id)}
+  jsonLd={caseStudySchema(study, lang)}
+  {markdownPath}
+>
+  <article>
+    <h1>{data.title}</h1>
+    <p class="meta">
+      <LocalLink path="/" {lang}>{profile.name}</LocalLink> · {data.role}, {data.organization} · <span class="nowrap"><DateRange start={data.start} end={data.end} {lang} /></span>
+      {data.status && ` (${data.status})`}
+      {data.note && ` · ${data.note}`}
+    </p>
+    <p class="lede">{data.summary}</p>
+
+    <Content />
+
+    {
+      posts.length > 0 && (
+        <>
+          <h2 id="posts">{t.posts}</h2>
+          <ul>
+            {posts.map(({ post, lang: postLang }) => (
+              <li>
+                <PostTitle {post} {postLang} {lang} />{' '}
+                <span class="meta">· {formatDay(post.data.published, lang)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <h2 id="stack">{text[lang].homePage.stack}</h2>
+    <p class="env">{data.stack.join(', ')}</p>
+
+    {
+      data.repository && (
+        <p>
+          {t.sourceCode}: <a href={data.repository.url}>{data.repository.label}</a>
+        </p>
+      )
+    }
+
+    {
+      data.productSite && (
+        <p>
+          {t.productSite}: <a href={data.productSite.url}>{data.productSite.label}</a>
+        </p>
+      )
+    }
+
+    <p class="more-links">
+      <LocalLink path={EXPERIENCE_PATH} {lang}>{text[lang].homePage.fullExperience}</LocalLink> · <a href={markdownPath}>Markdown</a>
+    </p>
+  </article>
+</BaseLayout>

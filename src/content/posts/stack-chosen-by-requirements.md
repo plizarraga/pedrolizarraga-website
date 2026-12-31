@@ -2,6 +2,7 @@
 title: Four requirements chose my stack, not the hype
 summary: Why my WhatsApp agent runs on Cloudflare Workers, Durable Objects, and D1 instead of Next.js, Supabase, and a VPS, and what that choice cost.
 published: '2026-11-29'
+updated: '2026-12-31'
 caseStudy: ai-appointment-agent
 tags:
   - AI agents
@@ -11,7 +12,7 @@ tags:
   - Software architecture
 ---
 
-I am building a WhatsApp agent that answers questions and books appointments for a dental clinic. Several people asked me why I built it on Cloudflare and not on the stack most WhatsApp bots use: Next.js, Supabase, a VPS, a WhatsApp provider in the middle, and Chatwoot as the inbox. The short answer is that I wrote down what the agent has to guarantee, and every piece had to earn its place against that list. This post covers the four requirements, the piece each one chose, what it cost, and when I would pick the other stack.
+I built a WhatsApp agent that answers questions and books appointments for a dental clinic, and it has been in production since December 4, 2026. Several people asked me why it runs on Cloudflare and not on the stack most WhatsApp bots use: Next.js, Supabase, a VPS, a WhatsApp provider in the middle, and Chatwoot as the inbox. The short answer is that I wrote down what the agent has to guarantee, and every piece had to earn its place against that list. This post covers the four requirements, the piece each one chose, what it cost, and when I would pick the other stack.
 
 The repository is private because it holds the clinic's data, so the facts come from its decision records and eval runs, and from my notes of the week before it existed. The monthly spend comes from the OpenRouter dashboard.
 
@@ -48,7 +49,7 @@ The agent has to guarantee four things:
 | Panel frontend | Next.js | React, Vite, and shadcn/ui | An admin panel needs no SEO |
 | Bookings | Cal.com or Calendly | My own engine in D1 | Appointments do not live in someone else's system |
 | Calendar | Composio | Google Calendar API | No paid intermediary for a few calls |
-| Models | One provider, direct | OpenRouter and a factory | One model per task, replaceable |
+| Models | One provider, direct | OpenRouter, with the models set in configuration | One model per task, changed without touching the code |
 
 This is how a message travels through those pieces:
 
@@ -60,7 +61,7 @@ Some of these need more than a table row.
 
 **D1.** A booking is checked again at confirmation and written atomically, respecting each resource's capacity. Postgres could do that just as well, so atomic writes are not why I chose D1. I chose it because it lives next to the Worker, and each client gets its own database along with its own Worker and WhatsApp number. Google Calendar syncs through its API with the clinic's own credentials: outside events come in as blocked time, and bookings go out after D1 has saved them.
 
-**OpenRouter.** I use one model per task: `google/gemini-3.1-flash-lite` classifies conduct and requests for a person, and `openai/gpt-4.1-mini` leads the conversation. With a single provider, I would be tied to its models. OpenRouter is the only intermediary I accepted, so I kept it replaceable: a factory builds the models from configuration, and moving to Anthropic, OpenAI, or Google directly means changing one variable and its API key, not the code.
+**OpenRouter.** I use one model per task: `google/gemini-3.1-flash-lite` classifies conduct and requests for a person, and `openai/gpt-4.1-mini` leads the conversation. With a single provider, I would be tied to its models. OpenRouter is the only intermediary I accepted, so I kept it replaceable: the code reads which provider and models to use from the configuration, and moving to Anthropic, OpenAI, or Google directly means changing one variable and its API key, not the code.
 
 ```ts
 /** Default models per provider, when the config sets none. */
@@ -90,13 +91,13 @@ function createModels(env: Env): ModelSet {
 
 - **D1 is SQLite, not Postgres.** It has no pgvector, and heavy reporting over the whole history would hurt. Neither matters for one clinic today.
 - **I am tied to Cloudflare.** Durable Objects, D1, and alarms have no drop-in replacement elsewhere. Data access sits behind an interface, so adding Postgres later would not mean a rewrite, but leaving Cloudflare would.
-- **I reinvented the wheel.** Every piece is my own work, and the inbox will take time to match the polish of a mature product: notes, quick replies, and drafts are still in the backlog.
+- **I reinvented the wheel.** Every piece is my own work, and the inbox will take time to match the polish of a mature product: it still has no internal notes or quick replies.
 
 That was the price I chose to pay. In exchange, I own every decision and every line of code.
 
 ## Does it hold up
 
-The agent is still in staging, so these numbers come from evals and development, not from real patients:
+I took these numbers in November, before the launch, so they come from evals and development, not from real patients:
 
 | Measurement | Value |
 | --- | --- |
@@ -104,8 +105,8 @@ The agent is still in staging, so these numbers come from evals and development,
 | Model calls per eval conversation | 3.5 |
 | Cost per eval conversation (US$) | about 0.002 |
 | Input tokens served from the cache (%) | 87 |
-| OpenRouter spend in the last month (US$) | 65.95 |
-| OpenRouter requests in the last month | 119,000 |
+| OpenRouter spend in one month (US$) | 65.95 |
+| OpenRouter requests in one month | 119,000 |
 
 The evals are 320 runs over 38 scripted booking scenarios with `openai/gpt-4.1-mini`, against a reference agent that skips the classifier and keeps the calendar in memory. The previous baseline scored 316 of 320, so I read 318 as stable, not as an improvement. The cost per conversation uses GPT-4.1 mini's list prices. The monthly spend mixes development, evals, and staging under one API key, so it is not the cost of one client.
 

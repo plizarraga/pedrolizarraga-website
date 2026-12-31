@@ -4,13 +4,17 @@ import '@/styles/global.css';
 import SiteFooter from '@/layouts/SiteFooter.astro';
 import SiteHeader from '@/layouts/SiteHeader.astro';
 import { profile } from '@/data/cv';
+import { text } from '@/data/text';
+import { DEFAULT_LANG, localePath, type Lang } from '@/lib/i18n/languages';
+import { hasPage } from '@/lib/i18n/pages';
 import { OG_IMAGE, absoluteUrl } from '@/lib/site';
 import { serializeJsonLd } from '@/lib/json-ld';
 
 interface Props {
   title: string;
   description: string;
-  /** Site-relative path of the page. Omit it on pages that must not be indexed, such as the 404. */
+  lang?: Lang;
+  /** English path of the page, the same in every language (`/`, not `/es`). Omit it on pages that must not be indexed, such as the 404. */
   path?: string;
   ogType?: 'website' | 'profile';
   jsonLd?: Record<string, unknown>;
@@ -20,20 +24,24 @@ interface Props {
   bare?: boolean;
 }
 
-const { title, description, path, ogType = 'website', jsonLd, markdownPath, bare = false } = Astro.props;
-const canonical = path ? absoluteUrl(path) : undefined;
+const { title, description, lang = DEFAULT_LANG, path, ogType = 'website', jsonLd, markdownPath, bare = false } = Astro.props;
+const canonical = path ? absoluteUrl(localePath(path, lang)) : undefined;
+/** Both versions of the page, for `hreflang`, or none while there is no Spanish one. */
+const languages: Lang[] = path && (await hasPage(path, 'es')) ? ['en', 'es'] : [];
 /** Every page uses the upright fonts. The italic and the code font load only on the pages that use them. */
 const preload = [{ style: 'normal' }];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    {path && languages.map((version) => <link rel="alternate" hreflang={version} href={absoluteUrl(localePath(path, version))} />)}
+    {path && languages.length > 0 && <link rel="alternate" hreflang="x-default" href={absoluteUrl(path)} />}
     <meta name="author" content={profile.name} />
     <Font cssVariable="--font-title" {preload} />
     <Font cssVariable="--font-text" {preload} />
@@ -45,13 +53,15 @@ const preload = [{ style: 'normal' }];
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={profile.name} />
+    {/* Open Graph assumes `en_US` when a page has no locale. */}
+    {lang === 'es' && <meta property="og:locale" content="es_MX" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={absoluteUrl(OG_IMAGE.path)} />
     <meta property="og:image:width" content={String(OG_IMAGE.width)} />
     <meta property="og:image:height" content={String(OG_IMAGE.height)} />
-    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta property="og:image:alt" content={text[lang].ogImageAlt} />
     {
       ogType === 'profile' && (
         <>
@@ -65,11 +75,11 @@ const preload = [{ style: 'normal' }];
     {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    {!bare && <SiteHeader currentPath={path} />}
+    <a class="skip-link" href="#main">{text[lang].skipToContent}</a>
+    {!bare && <SiteHeader {lang} currentPath={path} />}
     <main id="main" class="container">
       <slot />
     </main>
-    {!bare && <SiteFooter currentPath={path} />}
+    {!bare && <SiteFooter {lang} currentPath={path} />}
   </body>
 </html>

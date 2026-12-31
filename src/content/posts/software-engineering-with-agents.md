@@ -2,6 +2,7 @@
 title: Software engineering with agents, not vibe coding
 summary: 'How I build a WhatsApp agent alone with coding agents: a grill before the spec, TDD, two review judges, and evals with statistics.'
 published: '2026-11-28'
+updated: '2026-12-31'
 caseStudy: ai-appointment-agent
 tags:
   - AI agents
@@ -11,7 +12,7 @@ tags:
   - LLM evals
 ---
 
-I am building a WhatsApp agent that answers questions and books appointments for a dental clinic. I build it alone, with Claude Code and OpenCode, and with a method where nothing depends on the model remembering. This post is about that method, from the idea to the pull request.
+I built a WhatsApp agent that answers questions and books appointments for a dental clinic, in production since December 4, 2026. I work on it alone, with Claude Code and OpenCode, and with a method where nothing depends on the model remembering. This post is about that method, from the idea to the pull request.
 
 In five weeks, from the first commit on October 24 to November 28: 646 commits, 384 merged pull requests, 266 closed issues, and 9 releases. All of it went through the same workflow.
 
@@ -19,7 +20,7 @@ The repository is private because it holds the clinic's data, so the counts come
 
 ## This is not vibe coding
 
-Vibe coding is asking the model for something, accepting whatever comes out, and moving on while it seems to work. It is fine for a weekend prototype. It is not fine for a system that will book real patients' appointments and that a client paid for.
+Vibe coding is asking the model for something, accepting whatever comes out, and moving on while it seems to work. It is fine for a weekend prototype. It is not fine for a system that books real patients' appointments and that a client paid for.
 
 What I do is software engineering with coding agents. The practices are the usual ones: design, specification, tests, review, version control, and releases. The agents work inside them. They write almost all the code, but I decide what gets built, how it is validated, and when it is done.
 

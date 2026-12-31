@@ -68,7 +68,7 @@ export const profile = {
     'Senior Full-Stack Software Engineer with 15+ years building web applications with TypeScript, Node.js, React, Angular, and GraphQL.',
   /** Third-person summary for machine readers, such as `/llms.txt`. */
   thirdPersonBio:
-    'Pedro Lizárraga is a Senior Software Engineer based in Mexicali, Baja California, Mexico, working remotely, with 15+ years of experience building web applications with TypeScript, Node.js, React, Angular, and GraphQL. Most recently he built GraphQL and Node.js services over Epic FHIR for a healthcare platform, and he is building AI agents with the Vercel AI SDK. Earlier he built core experiences for the dealer-facing B2B commerce platform of Fender Musical Instruments Corporation and migrated an electronic-invoicing SaaS to Ruby on Rails.',
+    'Pedro Lizárraga is a Senior Software Engineer based in Mexicali, Baja California, Mexico, working remotely, with 15+ years of experience building web applications with TypeScript, Node.js, React, Angular, and GraphQL. Most recently he built GraphQL and Node.js services over Epic FHIR for a healthcare platform, and he builds AI agents with the Vercel AI SDK. Earlier he built core experiences for the dealer-facing B2B commerce platform of Fender Musical Instruments Corporation and migrated an electronic-invoicing SaaS to Ruby on Rails.',
 } as const;
 
 export const summary: string[] = [
@@ -122,12 +122,12 @@ export const roles: Role[] = [
     projects: [
       {
         name: 'AI Appointment Agent for a Dental Clinic',
-        status: 'staging',
+        status: 'in production',
         start: '2026-10',
         end: null,
         caseStudySlug: 'ai-appointment-agent',
         bullets: [
-          'Built an AI agent that answers patient questions and books, reschedules, and cancels appointments for a dental clinic over WhatsApp, with a panel where the clinic team takes over conversations the agent cannot resolve; it runs in a staging environment, ready for testing with a demo account.',
+          'Built an AI agent that answers patient questions and books, reschedules, and cancels appointments for a dental clinic over WhatsApp, with a panel where the clinic team takes over conversations the agent cannot resolve; it has been in production since December 2026.',
           'Implemented tool calling and structured output with the Vercel AI SDK and configurable model providers (OpenAI, Anthropic, Google, OpenRouter) through a closed tool catalog; code enforces identity, policies, and output guards (invented prices, wrong dates), validated by an automated evals suite.',
           'Built the WhatsApp Cloud API webhook with signature verification and message deduplication, one Durable Object per conversation to keep messages in order, and two-way Google Calendar sync through a service account, where a failed sync leaves the booking pending for retry; a scheduled job sends appointment notices.',
           'Built the backend on Cloudflare Workers, Durable Objects, D1, Drizzle, and Hono, and the team panel with React, with Vitest tests and a GitHub Actions CI pipeline.',

@@ -11,6 +11,7 @@ Pedro Lizárraga's personal-brand website: who he is, what he has built, and how
 - **Static HTML, no JavaScript of its own**: every page is plain HTML and CSS. The only scripts are the ones Cloudflare injects when it serves each page: the Web Analytics beacon and the Bot Fight Mode JavaScript Detections. See [Deployment](#deployment).
 - **Built for search crawlers**: canonical URLs, a generated sitemap, an open `robots.txt`, and JSON-LD (`Person`, `ProfilePage`, `Article`, `Blog`, `BlogPosting`).
 - **Built for LLMs**: a [`/llms.txt`](https://pedrolizarraga.com/llms.txt) index and a Markdown copy of every page, such as [`/experience.md`](https://pedrolizarraga.com/experience.md).
+- **English and Spanish**: English at the root and Spanish under `/es`, with the same slugs. The build compares both versions of every page. See [Two languages](#two-languages).
 - **One source of truth**: every fact comes from the owner's CV Master. See [Content rules](#content-rules).
 - **Checked for accessibility on every build**: each page passes axe-core's WCAG 2.2 A and AA rules, including color contrast, in light and dark mode at desktop and phone widths.
 - **Document-style design**: one column, one accent color, and automatic dark mode. Bitter for headings, Atkinson Hyperlegible Next for text, and JetBrains Mono for code, all served from the site itself.
@@ -70,7 +71,7 @@ Pedro Lizárraga's personal-brand website: who he is, what he has built, and how
 | `pnpm check` | Type-checks `.astro` and `.ts` files |
 | `pnpm build` | Runs `astro check` and `check:posts`, builds the site into `dist/`, then runs `check:dist` and `check:a11y` |
 | `pnpm check:posts` | Checks the Markdown source of every post against [Post format](#post-format) |
-| `pnpm check:dist` | Checks the built site in `dist/`: one `<h1>`, titles and descriptions within length, the Headline verbatim in the home `<title>` and every `og:image:alt`, canonicals, JSON-LD (dates with time and offset), sitemap, Markdown copies, internal links, `<link>` files, two preloaded fonts per page, no CSS file or font from another host, `favicon.ico` and `apple-touch-icon.png` |
+| `pnpm check:dist` | Checks the built site in `dist/`: one `<h1>`, titles and descriptions within length, the Headline verbatim in the home `<title>` and every `og:image:alt`, canonicals, JSON-LD (dates with time and offset), sitemap, Markdown copies, internal links, `<link>` files, two preloaded fonts per page, both languages of each page (see [Two languages](#two-languages)), no CSS file or font from another host, `favicon.ico` and `apple-touch-icon.png` |
 | `pnpm check:a11y` | Runs axe-core on every page in `dist/`, in light and dark mode at desktop and phone widths, and fails on any WCAG 2.2 A or AA violation, including color contrast, and on links that touch on the same line |
 | `pnpm screenshot <route> [--phone] [--dark] [--full] [--selector <css>] [--out <file>]` | Builds, then saves a PNG of one page as a visitor sees it, in `.screenshots/` by default. Use it to check a visual change. To shoot a server that is already running, such as `pnpm dev` for a prototype, run `node scripts/screenshot.mjs "<route>?<query>" --origin http://localhost:4321` |
 | `pnpm preview` | Builds and serves `dist/` with `wrangler dev`, the local Workers runtime |
@@ -88,6 +89,7 @@ dist/
 ├── work/<slug>.html          # one case study per slug
 ├── blog.html, blog/<slug>.html  # the blog index and one page per post
 ├── experience.md, work/<slug>.md, blog/<slug>.md
+├── es.html, es/…             # the Spanish version of the pages and Markdown copies above
 ├── llms.txt, robots.txt
 ├── sitemap-index.xml, sitemap-0.xml
 └── _headers, og-v6.png, favicon.svg, favicon.ico, apple-touch-icon.png, pedro-lizarraga-cv.pdf, <IndexNow key>.txt
@@ -100,19 +102,47 @@ Every change to the site's text follows these rules. Terms in bold are defined i
 - **The CV Master is the only source of the CV and the case studies.** That content lives in [`src/data/cv.ts`](src/data/cv.ts) and in one Markdown file per case study in [`src/content/case-studies/`](src/content/case-studies), whose frontmatter fields are defined in [`src/content.config.ts`](src/content.config.ts). Every fact comes from the **CV Master**, a file in a separate private repo, or from interview answers the owner confirmed. When the CV Master changes, these files are updated by hand: see [Syncing the CV Master](#syncing-the-cv-master).
 - **Posts cite their project.** A **Post** in [`src/content/posts/`](src/content/posts) is the owner's own writing. Its facts and numbers come from the project's repository (decision records, commits, issues, measurements), and the post says what was measured and how. The AI Appointment Agent's repository is expected at `../../../archivo/agent-template`: check a post's numbers there before publishing. Code from a private repository is quoted only from generic modules, translated, never from client data. A post never contradicts its case study: fix the case study in the same change.
 - **No invented numbers or names.** Add no metric the owner has not confirmed, and never name a client the owner keeps private. No client data (prices, addresses, staff names) and no real conversations, even anonymized.
-- **The AI agent stays "in development"** until it is actually in production.
-- **English only** for now.
+- **The AI agent is "in production"** since December 4, 2026. Its evals and spend were measured in November, before the launch, and the text says so. No production number is published until the owner confirms it.
+- **English and Spanish.** A change to a text is made in both languages, in the same PR: see [Two languages](#two-languages).
 - **Name in the first sentence.** Each page opens by naming the person and what he does ("I'm Pedro Lizárraga, a Senior Software Engineer…"), so the sentence still makes sense when an LLM quotes it out of context.
 - **Full technology names**, spelled as in the CV Master: "TypeScript", not "TS".
 - **No phone number** on the site or in the CV PDF. The PDF is the CV Master's "website" variant, built in the private repo and copied to [`public/pedro-lizarraga-cv.pdf`](public/pedro-lizarraga-cv.pdf).
 - **The same identity everywhere.** The **Canonical name** and **Headline** are worded the same on the site, the CV, LinkedIn, and GitHub.
 - **Nothing that adds weight or tracking**: no client-side JavaScript, cookies, animations, carousels, or modals.
 
+### Two languages
+
+The site is in English, and in Spanish under `/es` with the same slug: `/experience` and `/es/experience`. The Spanish text is a complete translation, in the Spanish of Mexico, that adds and drops no fact.
+
+These stay in English on purpose:
+
+- In both languages: the **Headline**, the **Tagline**, job titles, technology names, the CV PDF, and the Open Graph image. On a Spanish page, the link to the PDF says "en inglés".
+- With no Spanish version: the 404 page. It is the `ENGLISH_ONLY` list in [`scripts/check-dist.mjs`](scripts/check-dist.mjs). A post waiting for its translation would join it, and the Spanish pages would list it with its English title and "(en inglés)".
+
+Both languages share the page components in `src/components/`, which take a `lang`, and the facts: dates, links, `published`, and `caseStudy` live only in the English files. The words live here:
+
+| Text | English | Spanish |
+| --- | --- | --- |
+| Interface | [`src/data/text.ts`](src/data/text.ts), `en` | The same file, `es` |
+| CV | [`src/data/cv.ts`](src/data/cv.ts) | [`src/data/cv.es.ts`](src/data/cv.es.ts) |
+| Case studies | `src/content/case-studies/<slug>.md` | `src/content/case-studies/es/<slug>.md` |
+| Posts | `src/content/posts/<slug>.md` | `src/content/posts/es/<slug>.md` |
+| Diagrams | `<name>.svg` | `<name>.es.svg`, in the same folder |
+
+A change to the CV Master, a case study, or a post is made in both languages, in the same PR. The build fails when:
+
+- An English page has no Spanish version and is not in `ENGLISH_ONLY`, or is in the list and has one.
+- The two pages do not point at each other with `hreflang` and the language link, or a Spanish page links to the English version of a page that is translated.
+- A Spanish Markdown copy differs from the English one in its sections, or in the bullets, steps, table rows, code blocks, or paragraphs of a section, or in a figure or how often it appears. Write a figure in digits in both languages, or in words in both.
+- A role, bullet, project, or skill of `cv.ts` has no Spanish text in `cv.es.ts`.
+
+The build does not read the words: when a sentence changes and its figures do not, only the review catches a translation left behind.
+
 ### Publishing a post
 
 The repo is public, so anything on `main` can be read on GitHub, whether or not the site shows it.
 
-1. **Draft**: write the post on its own branch, `feat/post-<slug>`, in `src/content/posts/<slug>.md`, and add the canonical rule for its Markdown copy to `public/_headers` (see [Configuration](#configuration)). Do not merge it to `main` while it is being written.
+1. **Draft**: write the post on its own branch, `feat/post-<slug>`, in `src/content/posts/<slug>.md`, and its translation in `src/content/posts/es/<slug>.md`. Add the canonical rule for each Markdown copy, `/blog/<slug>.md` and `/es/blog/<slug>.md`, to `public/_headers` (see [Configuration](#configuration)). A post published before its translation goes in `ENGLISH_ONLY` (see [Two languages](#two-languages)), and leaves the list when the translation is added. Do not merge it to `main` while it is being written.
 2. **Review**: open a PR. Set `published` to the **Publication date**, the day the post should appear, in Pacific time (`America/Los_Angeles`). CI builds every post, including future ones, so `check:dist` and `check:a11y` check it now. Commit as `feat(blog): add post "<title>"`.
 3. **Scheduled post**: merge the PR. While `published` is after today, `pnpm run deploy` leaves the post out of every page, the sitemap, `llms.txt`, and the JSON-LD (`HIDE_SCHEDULED=true`, read in [`src/lib/post/collection.ts`](src/lib/post/collection.ts)). `pnpm dev` and `pnpm build` show it.
 4. **Published**: the post appears on the first deploy on or after its Publication date. Deploys are manual for now (see [Deployment](#deployment)), so run `pnpm run deploy` that day.
@@ -123,8 +153,8 @@ Every post looks and reads the same. To change a rule, change this list and the 
 
 | Rule | Where it lives |
 | --- | --- |
-| Frontmatter: `title`, `summary`, `published`, `tags`, and optionally `updated` and `caseStudy` | Schema in [`src/content.config.ts`](src/content.config.ts) (*checked*) |
-| `title` fits a search result: the page title is at most 60 characters, with " · Pedro Lizárraga" dropped when it does not fit | [`src/pages/blog/[slug].astro`](src/pages/blog/[slug].astro), `MAX_TITLE` in [`scripts/check-dist.mjs`](scripts/check-dist.mjs) (*checked*) |
+| Frontmatter: `title`, `summary`, `published`, `tags`, and optionally `updated` and `caseStudy`. A translation has only `title`, `summary`, and `tags` | Schema in [`src/content.config.ts`](src/content.config.ts) (*checked*) |
+| `title` fits a search result: the page title is at most 60 characters, with " · Pedro Lizárraga" dropped when it does not fit | [`src/components/post/PostPage.astro`](src/components/post/PostPage.astro), `MAX_TITLE` in [`scripts/check-dist.mjs`](scripts/check-dist.mjs) (*checked*) |
 | `summary` is one or two sentences, at most 160 characters. It is the meta description, the lede under the title, and the text in the blog list | Schema (*checked*) |
 | The body starts with a short introduction, then `##` sections. No `#` heading: the title comes from the frontmatter | [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*) |
 | A post with 3 or more `##` sections gets a table of contents, built from those headings, between the lede and the body | `MIN_TOC_SECTIONS` in [`src/lib/post/toc.ts`](src/lib/post/toc.ts); every link must reach its section (`check:dist`, *checked*) |
@@ -132,19 +162,19 @@ Every post looks and reads the same. To change a rule, change this list and the 
 | Code lines are at most 80 characters, so a desktop page needs no sideways scroll. Wrap comments and long strings by hand | `MAX_CODE_LINE` in [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*) |
 | Code colors come from Shiki themes chosen for contrast on the site background, light and dark | `markdown.shikiConfig` in [`astro.config.mjs`](astro.config.mjs); contrast by `check:a11y` (*checked*) |
 | Tables for comparisons and measurements, with units in the header (`p50 latency (ms)`) | Review |
-| Images only for diagrams that text cannot replace, such as which part talks to which. Each is an SVG with real text and its own dark-mode colors, in `src/assets/post/<slug>/`, referenced as `![alt](@/assets/post/<slug>/<name>.svg)`. The alt text states what the diagram shows, and the post reads complete without it | `checkImage` in [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*: SVG in that folder, alt text, dark-mode colors, at most 20 KB). The Markdown copy swaps each image for its alt text: `imagesAsText` in [`src/lib/post/markdown.ts`](src/lib/post/markdown.ts) |
-| A post with a case study links to it twice: in the line under the title ("Case study: …") and at the end, before "All posts" and the Markdown copy | [`src/pages/blog/[slug].astro`](src/pages/blog/[slug].astro) |
+| Images only for diagrams that text cannot replace, such as which part talks to which. Each is an SVG with real text and its own dark-mode colors, in `src/assets/post/<slug>/`, referenced as `![alt](@/assets/post/<slug>/<name>.svg)`. The alt text states what the diagram shows, and the post reads complete without it. A translation uses its own copy with the text in Spanish, `<name>.es.svg` | `checkImage` in [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*: SVG in that folder, alt text, dark-mode colors, at most 20 KB). The Markdown copy swaps each image for its alt text: `imagesAsText` in [`src/lib/post/markdown.ts`](src/lib/post/markdown.ts) |
+| A post with a case study links to it twice: in the line under the title ("Case study: …") and at the end, before "All posts" and the Markdown copy | [`src/components/post/PostPage.astro`](src/components/post/PostPage.astro) |
 
 ### Blog list
 
-`/blog` lists every published post, newest first by `published`, each with its title, Publication date, and `summary`. Scheduled posts are left out of production (see [Publishing a post](#publishing-a-post)). The list is [`src/pages/blog/index.astro`](src/pages/blog/index.astro); its order and filter are `getPosts()` in [`src/lib/post/collection.ts`](src/lib/post/collection.ts), which every page, `llms.txt`, and the JSON-LD share.
+`/blog` lists every published post, newest first by `published`, each with its title, Publication date, and `summary`. Scheduled posts are left out of production (see [Publishing a post](#publishing-a-post)). `/es/blog` lists the same posts, and one without a translation keeps its English title and summary, with "(en inglés)". The list is [`src/components/post/BlogPage.astro`](src/components/post/BlogPage.astro); its order and filter are `getPosts()` and `getListedPosts()` in [`src/lib/post/collection.ts`](src/lib/post/collection.ts), which every page, `llms.txt`, and the JSON-LD share.
 
 ### Syncing the CV Master
 
 The **CV Master** is `master/CV_MASTER.md` in the private career repo, expected at `../../career`. Edit the master first, never `src/data/cv.ts` alone: `pnpm run check:cv-master` fails when a bullet in `cv.ts` is not word for word in the master. `pnpm run deploy` runs it (skipped when `../../career` is absent, as in CI).
 
 1. In `../../career`, change `master/CV_MASTER.md`, then the same lines in `applications/*-website/CV.md` and `applications/*-general-purpose/CV.md`, and rebuild their DOCX and PDF (see that repo's `CLAUDE.md`). Open a PR there.
-2. Here, change `src/data/cv.ts` and the case studies in `src/content/case-studies/` to match.
+2. Here, change `src/data/cv.ts` and the case studies in `src/content/case-studies/` to match, and then their Spanish versions, `src/data/cv.es.ts` and `src/content/case-studies/es/` (see [Two languages](#two-languages)).
 3. Copy `../../career/applications/*-website/Pedro_Lizarraga_CV.pdf` to `public/pedro-lizarraga-cv.pdf`.
 4. Open a PR, merge it, then deploy (see [Deployment](#deployment)).
 
@@ -155,23 +185,26 @@ pedrolizarraga-website/
 ├── public/                # Copied to dist/ as is: _headers, favicons, og-v6.png, CV PDF
 ├── scripts/               # og-image.mjs and og-photo.jpg (public/og-v6.png), embed-diagram-font.py (the font inside a post's SVG diagram), icons.mjs and app-icon.svg (favicon.ico, apple-touch-icon.png), check-deploy-branch.mjs (deploys only from main), check-cv-master.mjs (checks cv.ts against the CV Master before each deploy), check-posts.mjs (checks post sources before each build), check-dist.mjs and check-a11y.mjs (check dist/ after each build), screenshot.mjs and lib/serve-dist.mjs (serve dist/ in Chromium), indexnow.mjs (after each deploy)
 ├── src/
-│   ├── pages/             # Routes only, plus robots.txt, llms.txt, and the .md copies
+│   ├── pages/             # Routes only, plus robots.txt, llms.txt, and the .md copies; es/ holds the Spanish routes
 │   ├── layouts/           # BaseLayout (meta tags, canonical URL, JSON-LD), SiteHeader, SiteFooter
 │   ├── components/
-│   │   ├── cv/            # RoleEntry, ProjectEntry
-│   │   ├── case-study/    # CaseStudyLink
+│   │   ├── home/          # HomePage
+│   │   ├── cv/            # ExperiencePage, RoleEntry, ProjectEntry
+│   │   ├── case-study/    # CaseStudyPage, CaseStudyLink
 │   │   ├── identity/      # Headline, Tagline: shared by the home page and the Links page
-│   │   ├── post/          # LatestPostCard (Links page)
-│   │   ├── links/         # LinkIcon (Links page)
+│   │   ├── post/          # BlogPage, PostPage, PostTitle, LatestPostCard (Links page)
+│   │   ├── links/         # LinksPage, LinkIcon
+│   │   ├── i18n/          # LocalLink and LanguageLink, which lead to the right language
 │   │   └── DateRange.astro
 │   ├── assets/fonts/      # The site's fonts, one folder per family with its license
 │   ├── assets/post/       # Post diagrams: one folder per post, SVG only (see Post format)
-│   ├── content/           # case-studies/*.md and posts/*.md: one file per case study or post
-│   ├── data/              # cv.ts (all CV content), navigation.ts, links.ts (the Links page)
+│   ├── content/           # case-studies/*.md and posts/*.md: one file per case study or post, translations in es/
+│   ├── data/              # cv.ts (all CV content), cv.es.ts (its Spanish words), text.ts (interface text), navigation.ts, links.ts (the Links page)
 │   ├── lib/
 │   │   ├── cv/            # Markdown copy and JSON-LD of the CV
 │   │   ├── case-study/    # Paths, Markdown copy, JSON-LD, stack names
 │   │   ├── post/          # Paths, Markdown copy, JSON-LD, and table of contents of the blog
+│   │   ├── i18n/          # Languages, their paths, and which pages exist in each
 │   │   └── *.ts           # Generic: site URLs, dates, JSON-LD serializer, last updated date
 │   ├── styles/            # global.css
 │   └── content.config.ts  # Case study and post frontmatter schemas

@@ -1,20 +1,23 @@
 ---
 import type { PartialDate } from '@/data/cv';
-import { formatPartialDate } from '@/lib/dates';
+import { text } from '@/data/text';
+import { RANGE_DASH, formatPartialDate } from '@/lib/dates';
+import type { Lang } from '@/lib/i18n/languages';
 
 interface Props {
   start: PartialDate;
   /** `null` renders "Present"; omit it to render the start date alone. */
   end?: PartialDate | null;
+  lang?: Lang;
 }
 
-const { start, end } = Astro.props;
+const { start, end, lang = 'en' } = Astro.props;
 ---
 
-<time datetime={start}>{formatPartialDate(start)}</time>{
+<time datetime={start}>{formatPartialDate(start, lang)}</time>{
   end !== undefined && (
     <>
-      –{end === null ? 'Present' : <time datetime={end}>{formatPartialDate(end)}</time>}
+      {RANGE_DASH[lang]}{end === null ? text[lang].present : <time datetime={end}>{formatPartialDate(end, lang)}</time>}
     </>
   )
 }

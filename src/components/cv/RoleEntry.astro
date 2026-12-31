@@ -3,18 +3,20 @@ import type { Role } from '@/data/cv';
 import CaseStudyLink from '@/components/case-study/CaseStudyLink.astro';
 import DateRange from '@/components/DateRange.astro';
 import ProjectEntry from '@/components/cv/ProjectEntry.astro';
+import type { Lang } from '@/lib/i18n/languages';
 
 interface Props {
   role: Role;
+  lang: Lang;
 }
 
-const { role } = Astro.props;
+const { role, lang } = Astro.props;
 ---
 
 <article class="entry">
   <h3>{role.title} · {role.company}</h3>
-  <p class="meta"><DateRange start={role.start} end={role.end} /> · {role.location}</p>
-  {role.projects.map((project) => <ProjectEntry project={project} level={4} />)}
+  <p class="meta"><DateRange start={role.start} end={role.end} {lang} /> · {role.location}</p>
+  {role.projects.map((project) => <ProjectEntry project={project} level={4} {lang} />)}
   {
     role.bullets.length > 0 && (
       <ul>
@@ -31,5 +33,5 @@ const { role } = Astro.props;
       </p>
     )
   }
-  {role.caseStudySlug && <CaseStudyLink slug={role.caseStudySlug} />}
+  {role.caseStudySlug && <CaseStudyLink slug={role.caseStudySlug} {lang} />}
 </article>

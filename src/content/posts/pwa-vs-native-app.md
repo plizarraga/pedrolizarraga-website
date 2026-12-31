@@ -2,6 +2,7 @@
 title: 'PWA vs native app: why I shipped nothing to the App Store'
 summary: Why my WhatsApp agent's panel reaches the doctor's phone as a PWA, not a native app, what iOS charged for it, and how it opens from disk.
 published: '2026-11-30'
+updated: '2026-12-31'
 caseStudy: ai-appointment-agent
 tags:
   - Progressive Web Apps
@@ -11,7 +12,7 @@ tags:
   - iOS
 ---
 
-I am building a WhatsApp agent that answers questions and books appointments for a dental clinic. Its panel is where the clinic's team reads and answers the conversations: reception mostly from a computer, and the doctor from a phone. For the phone I had to choose between an app in the stores and a PWA, and I chose the PWA. This post covers why, what it cost on iOS, and what I did so it feels like an app without keeping patient data on the phone.
+I built a WhatsApp agent that answers questions and books appointments for a dental clinic, in production since December 4, 2026. Its panel is where the clinic's team reads and answers the conversations: reception mostly from a computer, and the doctor from a phone. For the phone I had to choose between an app in the stores and a PWA, and I chose the PWA. This post covers why, what it cost on iOS, and what I did so it feels like an app without keeping patient data on the phone.
 
 The repository is private because it holds the clinic's data, so the facts come from its decision records and docs, and the sizes come from a production build of the panel on November 7.
 

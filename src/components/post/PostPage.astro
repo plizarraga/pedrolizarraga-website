@@ -1,0 +1,68 @@
+---
+// A blog post, in either language. Rendered by `src/pages/blog/[slug].astro` and `src/pages/es/blog/[slug].astro`.
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CaseStudyLink from '@/components/case-study/CaseStudyLink.astro';
+import LocalLink from '@/components/i18n/LocalLink.astro';
+import { profile } from '@/data/cv';
+import { text } from '@/data/text';
+import { getCaseStudy } from '@/lib/case-study/collection';
+import { caseStudyPath } from '@/lib/case-study/paths';
+import { formatDay } from '@/lib/dates';
+import type { Lang } from '@/lib/i18n/languages';
+import type { Post } from '@/lib/post/collection';
+import { BLOG_PATH, postMarkdownPath, postPath } from '@/lib/post/paths';
+import { postSchema } from '@/lib/post/structured-data';
+import { tocSections } from '@/lib/post/toc';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+}
+
+const { post, lang } = Astro.props;
+const t = text[lang].post;
+const { data } = post;
+const { Content, headings } = await render(post);
+const sections = tocSections(headings);
+/** The name is dropped from long titles so search results do not truncate them (about 60 characters). */
+const fullTitle = `${data.title} · ${profile.name}`;
+const title = fullTitle.length <= 60 ? fullTitle : data.title;
+/** Named under the title too, so a reader who lands on the post sees its project before the body. */
+const study = data.caseStudy ? await getCaseStudy(data.caseStudy, lang) : undefined;
+---
+
+<BaseLayout {title} description={data.summary} {lang} path={postPath(post.id)} jsonLd={postSchema(post, lang)} markdownPath={postMarkdownPath(post.id, lang)}>
+  <article class="post">
+    <h1>{data.title}</h1>
+    <p class="meta">
+      <LocalLink path="/" {lang}>{profile.name}</LocalLink> · <time datetime={data.published}>{formatDay(data.published, lang)}</time>
+      {data.updated && <> · {t.updated} <time datetime={data.updated}>{formatDay(data.updated, lang)}</time></>}
+      {study && <> · {t.caseStudy}: <LocalLink path={caseStudyPath(study.id)} {lang}>{study.data.title}</LocalLink></>}
+    </p>
+    <p class="lede">{data.summary}</p>
+
+    {
+      sections.length > 0 && (
+        <nav class="toc" aria-labelledby="toc-title">
+          <h2 id="toc-title" class="toc-title">{t.contents}</h2>
+          <ol>
+            {sections.map((section) => (
+              <li>
+                <a href={`#${section.slug}`}>{section.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <Content />
+
+    {data.caseStudy && <CaseStudyLink slug={data.caseStudy} {lang} />}
+
+    <p class="more-links">
+      <LocalLink path={BLOG_PATH} {lang}>{t.allPosts}</LocalLink> · <a href={postMarkdownPath(post.id, lang)}>Markdown</a>
+    </p>
+  </article>
+</BaseLayout>
