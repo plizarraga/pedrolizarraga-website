@@ -83,6 +83,8 @@ h4 {
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.008em;
+  /* Bitter's space is narrow at this weight: without this, short titles read as one word. */
+  word-spacing: 0.08em;
   text-wrap: balance;
 }
 
@@ -251,6 +253,7 @@ main {
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: normal;
+  word-spacing: normal;
 }
 
 .footer-columns ul {
@@ -315,6 +318,7 @@ main {
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
+  word-spacing: normal;
 }
 
 .meta {
@@ -453,10 +457,10 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* Phones: a four-column table is wider than the screen unless the longest words of its first column can break. */
+/* Phones: smaller text and gaps, so a four-column table fits the screen without breaking a word. */
 @media (max-width: 640px) {
   .post table {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 
   .post th,
@@ -467,12 +471,6 @@ main {
   .post th:last-child,
   .post td:last-child {
     padding-right: 0;
-  }
-
-  .post td:first-child {
-    min-width: 5.4em;
-    hyphens: auto;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -490,6 +488,7 @@ main {
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: normal;
+  word-spacing: normal;
 }
 
 .toc ol {
