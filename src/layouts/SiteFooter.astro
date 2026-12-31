@@ -1,16 +1,24 @@
 ---
 import { profile } from '@/data/cv';
+import LanguageLink from '@/components/i18n/LanguageLink.astro';
+import LocalLink from '@/components/i18n/LocalLink.astro';
+import { text } from '@/data/text';
 import { formatDay } from '@/lib/dates';
 import { lastUpdated } from '@/lib/last-updated';
 import { mainNav } from '@/data/navigation';
+import { otherLang, type Lang } from '@/lib/i18n/languages';
+import { hasPage } from '@/lib/i18n/pages';
 import { CV_PDF_PATH } from '@/lib/site';
 
 interface Props {
-  /** Path of the current page, to mark its navigation link. */
+  lang: Lang;
+  /** English path of the current page, to mark its navigation link and find it in the other language. */
   currentPath?: string;
 }
 
-const { currentPath } = Astro.props;
+const { lang, currentPath } = Astro.props;
+const t = text[lang].footer;
+const translated = currentPath !== undefined && (await hasPage(currentPath, otherLang(lang)));
 // Contact first (the one call to action), then the site's sections and profiles in two short columns: on small
 // screens the header is only "← Home", so this is the way on from any page. Chosen from the prototypes on branch
 // prototype/footer-variants.
@@ -18,29 +26,28 @@ const { currentPath } = Astro.props;
 
 <footer class="site-footer" id="contact">
   <div class="container">
-    <h2>Get in touch</h2>
+    <h2>{t.title}</h2>
     <p class="footer-cta">
-      <a class="button-primary" href={`mailto:${profile.email}`}>Email me</a>
+      <a class="button-primary" href={`mailto:${profile.email}`}>{text[lang].emailMe}</a>
       <span class="meta">{profile.email}</span>
     </p>
     <div class="footer-columns">
-      <nav aria-label="Footer">
-        <h3 class="footer-label">Site</h3>
+      <nav aria-label={t.nav}>
+        <h3 class="footer-label">{t.site}</h3>
         <ul class="plain-list">
           {
             mainNav.map((link) => (
               <li>
-                <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}>
-                  {link.label}
-                </a>
+                <LocalLink path={link.path} {lang} {currentPath}>{text[lang].nav[link.key]}</LocalLink>
               </li>
             ))
           }
-          <li><a href={CV_PDF_PATH} download>CV (PDF)</a></li>
+          <li><a href={CV_PDF_PATH} download>{text[lang].cvPdf}</a></li>
+          {translated && <li><LanguageLink path={currentPath} {lang} /></li>}
         </ul>
       </nav>
       <div>
-        <h3 class="footer-label">Profiles</h3>
+        <h3 class="footer-label">{t.profiles}</h3>
         <ul class="plain-list">
           <li><a href={profile.linkedin.url} rel="me">{profile.linkedin.label}</a></li>
           <li><a href={profile.github.url} rel="me">{profile.github.label}</a></li>
@@ -48,7 +55,7 @@ const { currentPath } = Astro.props;
       </div>
     </div>
     <p class="meta footer-fine">
-      © {lastUpdated.slice(0, 4)} {profile.name} · Last updated <time datetime={lastUpdated}>{formatDay(lastUpdated)}</time> · No cookies
+      © {lastUpdated.slice(0, 4)} {profile.name} · {t.lastUpdated} <time datetime={lastUpdated}>{formatDay(lastUpdated, lang)}</time> · {t.noCookies}
     </p>
   </div>
 </footer>

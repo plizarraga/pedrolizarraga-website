@@ -1,7 +1,7 @@
-// Checks the Markdown source of every post in src/content/posts against README "Post format": rules the built HTML
+// Checks the Markdown source of every post in src/content/posts, translations in es/ included, against README "Post format": rules the built HTML
 // can no longer show, such as a code block without a language or a diagram without dark-mode colors. Exits 1 on any failure.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 /** Longest line inside a code block, so it fits a desktop page without scrolling. */
 const MAX_CODE_LINE = 80;
@@ -34,8 +34,8 @@ function checkImage(where, slug, alt, src) {
   }
 }
 
-for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
-  const slug = file.replace(/\.md$/, '');
+for (const file of readdirSync(dir, { recursive: true }).filter((name) => name.endsWith('.md'))) {
+  const slug = basename(file, '.md');
   const lines = readFileSync(join(dir, file), 'utf8').split('\n');
   let inCode = false;
 

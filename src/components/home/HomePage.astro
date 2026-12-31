@@ -1,0 +1,340 @@
+---
+// The home page, in either language. Rendered by `src/pages/index.astro` and `src/pages/es/index.astro`.
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import profilePhoto from '@/assets/profile-photo.jpg';
+import DateRange from '@/components/DateRange.astro';
+import Headline from '@/components/identity/Headline.astro';
+import Tagline from '@/components/identity/Tagline.astro';
+import LocalLink from '@/components/i18n/LocalLink.astro';
+import { certifications } from '@/data/cv';
+import { mainNav } from '@/data/navigation';
+import { text } from '@/data/text';
+import { getCaseStudies } from '@/lib/case-study/collection';
+import { caseStudyPath } from '@/lib/case-study/paths';
+import { CV_PDF_PATH } from '@/lib/site';
+import { techNames } from '@/lib/case-study/stack';
+import { aboutIn, cvIn } from '@/lib/cv/localized';
+import { homePageSchema } from '@/lib/cv/structured-data';
+import type { Lang } from '@/lib/i18n/languages';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = text[lang].homePage;
+const { profile, roles } = cvIn(lang);
+/** The Headline and the Tagline are in English on every page; a Spanish page says so to a screen reader. */
+const identityLang = lang === 'en' ? undefined : 'en';
+const recentRoles = roles.slice(0, 3);
+const caseStudies = await getCaseStudies(lang);
+/** Short stack line: the first seven technology names. */
+const stackLine = (stack: string[]) => techNames(stack).slice(0, 7).join(', ');
+
+// About: the summary's opening (README "Name in the first sentence"), then the stack and the certification as two labeled
+// lines, all read from the CV Master data.
+const { intro, stack } = aboutIn(lang);
+const [certification] = certifications;
+---
+
+<BaseLayout
+  title={`${profile.name} · ${profile.headline}`}
+  description={t.description}
+  {lang}
+  path="/"
+  ogType="profile"
+  jsonLd={homePageSchema(lang)}
+>
+  <section aria-labelledby="name" class="hero">
+    <Image
+      class="hero-photo"
+      src={profilePhoto}
+      alt={t.photoAlt}
+      widths={[128, 192, 360]}
+      sizes="(max-width: 640px) 64px, 160px"
+      loading="eager"
+    />
+    <div class="hero-id">
+      <h1 id="name" class="identity-name">{profile.name}</h1>
+      <Headline class="hero-headline" lang={identityLang} />
+      <Tagline class="hero-tagline" lang={identityLang} />
+      <p class="meta"><span class="meta-part">{profile.location}</span><span class="meta-sep"> · </span><span class="meta-part">{profile.workMode}</span></p>
+    </div>
+    <div class="actions">
+      <p class="buttons">
+        <a class="button-primary" href={`mailto:${profile.email}`}>{text[lang].emailMe}</a>
+        <a class="button-outline" href={CV_PDF_PATH} download>{text[lang].cvPdf}</a>
+      </p>
+      <ul class="text-links" aria-label={t.links}>
+        <li class="main-nav"><nav aria-label={text[lang].mainNav}>{mainNav.map((link) => <LocalLink path={link.path} {lang}>{text[lang].nav[link.key]}</LocalLink>)}</nav></li>
+        <li><a href={profile.linkedin.url} rel="me">{profile.linkedin.label}</a></li>
+        <li><a href={profile.github.url} rel="me">{profile.github.label}</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="about">
+    <h2 id="about">{t.about}</h2>
+    <p class="lede">{intro}</p>
+    <dl class="glance">
+      <div>
+        <dt>{t.stack}</dt>
+        <dd>{stack}</dd>
+      </div>
+      {
+        certification && (
+          <div>
+            <dt>{t.certified}</dt>
+            <dd>{certification.name}</dd>
+          </div>
+        )
+      }
+    </dl>
+  </section>
+
+  <section aria-labelledby="selected-work">
+    <h2 id="selected-work">{t.selectedWork}</h2>
+    <ul class="entries">
+      {
+        caseStudies.map((study) => (
+          <li class="entry">
+            <h3>
+              <LocalLink path={caseStudyPath(study.id)} {lang}>{study.data.title}</LocalLink>
+              {study.data.status && <span class="meta status"> · {study.data.status}</span>}
+            </h3>
+            <p>{study.data.summary}</p>
+            <p class="env stack">
+              <span class="stack-label">{t.stack}:</span> {stackLine(study.data.stack)}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="recent-experience">
+    <h2 id="recent-experience">{t.recentExperience}</h2>
+    <ol class="timeline">
+      {
+        recentRoles.map((role) => (
+          <li>
+            <p class="meta">
+              <DateRange start={role.start} end={role.end} {lang} />
+            </p>
+            <p>
+              <strong>{role.title}</strong>, {role.company}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="more-links"><LocalLink path="/experience" {lang}>{t.fullExperience}</LocalLink></p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Photo on the left, like a social profile and the Links page; the name, Headline, Tagline, location, and actions in
+     the column on its right. The rest of the page stays one column. Chosen from the prototypes on branch
+     prototype/home-photo-left (variant C). */
+  .hero {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-areas: 'photo id' 'photo actions';
+    gap: 0 2rem;
+    align-items: start;
+  }
+
+  .hero-photo {
+    grid-area: photo;
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+
+  .hero-id {
+    grid-area: id;
+  }
+
+  .hero h1 {
+    margin: 0;
+  }
+
+  .hero-headline {
+    margin: 0.4rem 0 0;
+  }
+
+  .hero-tagline {
+    margin: 0.3rem 0 0.75rem;
+  }
+
+  .hero .actions {
+    grid-area: actions;
+  }
+
+  /* Small screens: the Links page's top. The photo beside the name, then the Headline, Tagline, location, and
+     actions at full width. */
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-areas: 'photo name' 'headline headline' 'tagline tagline' 'meta meta' 'actions actions';
+      gap: 0 1rem;
+      align-items: center;
+    }
+
+    .hero-id {
+      display: contents;
+    }
+
+    .hero h1 {
+      grid-area: name;
+    }
+
+    .hero-photo {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+    }
+
+    /* Lighter than the name, so the two levels read apart at close sizes. */
+    .hero-headline {
+      grid-area: headline;
+      margin-top: 0.75rem;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .hero-tagline {
+      grid-area: tagline;
+    }
+
+    .hero .meta {
+      grid-area: meta;
+    }
+
+    /* The location and the work mode on their own lines, instead of a wrap in the middle of the location. */
+    .meta-sep {
+      display: none;
+    }
+
+    .meta-part {
+      display: block;
+    }
+  }
+
+  /* Actions as on the Links page: "Email me" and the CV as two buttons of the same width, then a quieter row of text
+     links. */
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 12rem));
+    gap: 0.75rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .buttons a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    border-radius: 10px;
+  }
+
+  .text-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .text-links li + li {
+    margin-top: 0;
+  }
+
+  .text-links a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+
+  /* Small screens only: the home page has no header there, so the Main navigation lives in the hero. */
+  .text-links .main-nav {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .text-links .main-nav {
+      display: list-item;
+    }
+
+    /* Space the Main links like the other links, or they run together ("ExperienceBlog"). */
+    .text-links .main-nav nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+    }
+  }
+
+  /* About at a glance: a small label stacked above each value (one column, no side-by-side rows). */
+  .glance {
+    margin: 0;
+  }
+
+  .glance div + div {
+    margin-top: 0.75rem;
+  }
+
+  .glance dt {
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .glance dd {
+    margin: 0.1rem 0 0;
+  }
+
+  /* Small screens: titles and summaries only, so the home reads in one pass. The stack lines stay on wider screens
+     and on each case study page. */
+  @media (max-width: 640px) {
+    .stack {
+      display: none;
+    }
+  }
+
+  .timeline {
+    margin: 0 0 1rem;
+    padding: 0 0 0 1.25rem;
+    list-style: none;
+    border-left: 1px solid var(--border);
+  }
+
+  .timeline li {
+    position: relative;
+    padding-bottom: 1rem;
+  }
+
+  .timeline li + li {
+    margin-top: 0;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.25rem - 4.5px);
+    top: 0.55rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .timeline p {
+    margin: 0;
+  }
+</style>

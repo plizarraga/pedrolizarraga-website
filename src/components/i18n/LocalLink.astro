@@ -1,0 +1,22 @@
+---
+// A link to another page of the site, by its English path. It goes to that page in the reader's language, or to the
+// English page, and says so, while the translation does not exist.
+import { text } from '@/data/text';
+import { localePath, type Lang } from '@/lib/i18n/languages';
+import { linkLang } from '@/lib/i18n/pages';
+
+interface Props {
+  path: string;
+  lang: Lang;
+  /** The page the link is on, to mark the link to itself. */
+  currentPath?: string;
+  class?: string;
+}
+
+const { path, lang, currentPath, ...rest } = Astro.props;
+const target = await linkLang(path, lang);
+const untranslated = target !== lang;
+const current = !untranslated && currentPath === path;
+---
+
+<a {...rest} href={localePath(path, target)} hreflang={untranslated ? target : undefined} aria-current={current ? 'page' : undefined}><slot />{untranslated && ' '}{untranslated && <span class="language-note">({text[lang].inEnglish})</span>}</a>

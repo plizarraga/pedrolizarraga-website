@@ -145,12 +145,29 @@ main {
   border-bottom: 1px solid var(--border);
 }
 
+.header-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding-block: 0.9rem;
+}
+
 .site-header nav {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 1.25rem;
-  padding-block: 0.9rem;
+}
+
+/* Said next to a link from a Spanish page to one that is only in English. */
+.language-note {
+  white-space: nowrap;
+  font-family: var(--font-text);
+  font-size: 0.8em;
+  font-weight: 400;
+  letter-spacing: normal;
+  word-spacing: normal;
 }
 
 .site-header a {
@@ -180,18 +197,24 @@ main {
   display: none;
 }
 
-/* Small screens: the header is only a way back. The home page hides it, since the name is already its title. */
+/* Small screens: the header is only a way back and the language link. The home page hides the way back, since the name
+   is already its title. */
 @media (max-width: 640px) {
   .site-header {
     border-bottom: 0;
   }
 
-  .site-header[data-home] {
+  .header-row {
+    padding-block: 1rem 0;
+  }
+
+  .site-header[data-home] nav {
     display: none;
   }
 
-  .site-header nav {
-    padding-block: 1rem 0;
+  .site-header .language-link {
+    margin-left: auto;
+    font-size: 0.9rem;
   }
 
   .site-header .brand,

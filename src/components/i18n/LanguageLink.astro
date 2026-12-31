@@ -1,0 +1,17 @@
+---
+// The link to the same page in the other language, named in that language. Rendered only when that page exists.
+import { LANGUAGE_NAMES, localePath, otherLang, type Lang } from '@/lib/i18n/languages';
+import { hasPage } from '@/lib/i18n/pages';
+
+interface Props {
+  /** English path of the current page. */
+  path?: string;
+  lang: Lang;
+  class?: string;
+}
+
+const { path, lang, ...rest } = Astro.props;
+const other = otherLang(lang);
+---
+
+{path && (await hasPage(path, other)) && <a {...rest} href={localePath(path, other)} lang={other} hreflang={other}>{LANGUAGE_NAMES[other]}</a>}

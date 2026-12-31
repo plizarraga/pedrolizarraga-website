@@ -38,6 +38,19 @@ const caseStudies = defineCollection({
   }),
 });
 
+/**
+ * The Spanish words of a case study, in a file with the same name as the English one. `getCaseStudies('es')` takes
+ * every other field from the English file, so a date or a technology is written once.
+ */
+const caseStudiesEs = defineCollection({
+  loader: glob({ base: './src/content/case-studies/es', pattern: '*.md' }),
+  schema: z.strictObject({
+    title: z.string(),
+    summary: z.string(),
+    status: z.string().optional(),
+  }),
+});
+
 /** `YYYY-MM-DD`. Quote it in YAML so it stays a string. */
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -64,4 +77,17 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { caseStudies, posts };
+/**
+ * The Spanish translation of a post, in a file with the same name as the English one, published at `/es/blog/<file
+ * name>`. `getPosts('es')` takes the dates and the case study from the English post.
+ */
+const postsEs = defineCollection({
+  loader: glob({ base: './src/content/posts/es', pattern: '*.md' }),
+  schema: z.strictObject({
+    title: z.string(),
+    summary: z.string().max(160),
+    tags: z.array(z.string()).min(1),
+  }),
+});
+
+export const collections = { caseStudies, caseStudiesEs, posts, postsEs };

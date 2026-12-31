@@ -1,13 +1,17 @@
 ---
+import LocalLink from '@/components/i18n/LocalLink.astro';
+import { text } from '@/data/text';
 import { getCaseStudy } from '@/lib/case-study/collection';
 import { caseStudyPath } from '@/lib/case-study/paths';
+import type { Lang } from '@/lib/i18n/languages';
 
 interface Props {
   slug: string;
+  lang?: Lang;
 }
 
-const { slug } = Astro.props;
-const study = await getCaseStudy(slug);
+const { slug, lang = 'en' } = Astro.props;
+const study = await getCaseStudy(slug, lang);
 ---
 
-<p><a href={caseStudyPath(slug)}>Read the {study.data.title} case study</a></p>
+<p><LocalLink path={caseStudyPath(slug)} {lang}>{text[lang].readCaseStudy(study.data.title)}</LocalLink></p>
