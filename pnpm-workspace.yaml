@@ -1,3 +1,10 @@
 allowBuilds:
   esbuild: true
   workerd: true
+# Fixed versions of indirect dependencies whose parents still ask for a vulnerable one. Remove a line once its parent
+# asks for the fixed version: css-select, css-what and domutils come from svgo (Astro), ws from miniflare (Wrangler).
+overrides:
+  svgo>css-select: ^7.0.0
+  css-what: ^8.1.0
+  domutils: ^4.1.0
+  miniflare>ws: ^8.23.4
