@@ -36,11 +36,13 @@ Recepción trabaja desde una computadora la mayor parte del día. La versión pa
 
 ## Lo que costó
 
-### Ningún aviso con el panel cerrado
+### Los avisos con el panel cerrado llegaron después
 
-Con el panel abierto, en cualquier pantalla, cuando una conversación empieza a necesitar a una persona, o le llegan mensajes sin leer, suena un bip y aparece una notificación del navegador con el nombre del contacto, nunca con el texto del mensaje. Con el panel cerrado, no llega nada.
+Cuando publiqué este artículo por primera vez, los avisos solo funcionaban con el panel abierto: un bip y una notificación del navegador con el nombre del contacto, nunca con el texto del mensaje. Con el panel cerrado, no llegaba nada.
 
-Los avisos con la app cerrada necesitan Web Push, que dejé para otro spec. En iOS viene con una condición más: Web Push llega a una app web solo después de agregarla a la pantalla de inicio, algo que iOS permite desde la versión 16.4.
+Eso cambió el 8 de diciembre de 2026. Ahora el Worker manda un aviso por Web Push a cada dispositivo donde alguien activó los avisos, incluso con el teléfono bloqueado. En iOS viene con una condición más: Web Push llega a una app web solo después de agregarla a la pantalla de inicio, algo que iOS permite desde la versión 16.4. Lo probé en iPhones reales con la PWA instalada.
+
+Tiene un costo de privacidad. El nombre del contacto ahora sale de mi servidor por los servicios de push de Apple, Google y Mozilla. Viaja cifrado, así que no pueden leerlo, pero sí saben cuándo le llega un aviso a un dispositivo.
 
 ### iOS se defiende
 
@@ -77,7 +79,7 @@ Me salté la medición inicial con Lighthouse y el iPhone, así que tengo tamañ
 
 Lo que más pesa en un arranque en frío es descargar el bundle cada vez, y por más que lo recorte, esa descarga no desaparece. Con un service worker (un script que el navegador guarda y que puede responder sin red), sí. Está hecho con `vite-plugin-pwa` y guarda por adelantado solo la interfaz: el JavaScript y el CSS de cada chunk, `index.html`, los iconos, el manifest y la fuente latina. El panel abre desde el disco.
 
-La API del panel devuelve conversaciones de pacientes: nombres, teléfonos y mensajes. Nada de eso se guarda en caché. Esta es la configuración:
+La API del panel devuelve conversaciones de pacientes: nombres, teléfonos y mensajes. Nada de eso se guarda en caché. Esta es la primera configuración:
 
 ```ts
 import type { VitePWAOptions } from "vite-plugin-pwa";
@@ -107,6 +109,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
 };
 ```
 
+Para recibir Web Push, después cambié el service worker generado por uno propio (`injectManifest`). La regla no cambió: guarda el marco del panel y nunca una respuesta de la API.
+
 El registro de la decisión enumera lo que descarté:
 
 | Opción | Por qué la descarté |
@@ -131,9 +135,9 @@ Cuando despliego una versión nueva, el panel la encuentra en una de esas revisi
 - **Actualizar** activa el service worker nuevo y recarga el panel con la versión nueva.
 - **Más tarde** cierra el aviso, y el panel sigue funcionando con la versión que tiene. La nueva entra la próxima vez que la app se cierre por completo y se abra, sin preguntar: ese es el ciclo normal de un service worker.
 
-El panel nunca se recarga por su cuenta, a propósito. Una recarga automática mantiene a todos en la última versión, pero podría borrar la respuesta que alguien estaba escribiendo a media conversación.
+Una versión nueva nunca recarga el panel por su cuenta, a propósito. Una recarga automática mantiene a todos en la última versión, pero podría borrar la respuesta que alguien estaba escribiendo a media conversación.
 
-Esa elección le pasa un costo al servidor. Un panel instalado puede quedarse un tiempo en una versión vieja, hasta que alguien toque «Actualizar» o vuelva a abrir la app, así que un cambio a la API del panel sigue siendo compatible con la versión anterior durante un release, o el panel viejo falla con un error visible. Y con dos pestañas abiertas en una computadora, actualizar una deja a la otra con el JavaScript viejo: un chunk que pida después, como el calendario, puede fallar hasta que esa pestaña se recargue. Eso pasa con cualquier despliegue, con o sin service worker.
+Esa elección le pasa un costo al servidor. Un panel instalado puede quedarse un tiempo en una versión vieja, hasta que alguien toque «Actualizar» o vuelva a abrir la app, así que un cambio a la API del panel sigue siendo compatible con la versión anterior durante un release, o el panel viejo falla con un error visible. Y con dos pestañas abiertas en una computadora, actualizar una deja a la otra con el JavaScript viejo: un chunk que pida después, como el calendario, puede ya no existir. Eso pasa con cualquier despliegue, con o sin service worker. En ese caso el panel sí se recarga solo, una vez, porque sin ese archivo la pantalla tampoco abriría.
 
 ## Cuándo haría una app nativa
 
