@@ -47,7 +47,11 @@ const caseStudiesEs = defineCollection({
   schema: z.strictObject({
     title: z.string(),
     summary: z.string(),
+    /** Only when it reads differently in Spanish: job titles and company names do not. */
+    role: z.string().optional(),
+    organization: z.string().optional(),
     status: z.string().optional(),
+    note: z.string().optional(),
   }),
 });
 
