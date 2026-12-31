@@ -418,6 +418,8 @@ main {
 /* Post bodies: code and tables. Code keeps its line breaks and scrolls sideways; Shiki gives each block
    `tabindex="0"`, so the keyboard can scroll it too. */
 .post code {
+  /* A long name, such as `LocalFrameView::fixedContainerEdges`, breaks on a narrow phone instead of widening the page. */
+  overflow-wrap: break-word;
   font-family: var(--font-mono);
   font-size: 0.875em;
 }
