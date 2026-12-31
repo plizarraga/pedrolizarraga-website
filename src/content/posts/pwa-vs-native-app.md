@@ -39,11 +39,13 @@ Reception works from a computer most of the day. The phone version is mainly for
 
 ## What it cost
 
-### No notice while the panel is closed
+### Notices with the panel closed took a second round
 
-With the panel open, on any screen, a conversation that starts needing a person, or gets new unread messages, plays a beep and shows a browser notification with the contact's name, never the message text. With the panel closed, nothing arrives.
+When I first published this post, the notices only worked with the panel open: a beep and a browser notification with the contact's name, never the message text. With the panel closed, nothing arrived.
 
-Notices with the app closed need Web Push, which I left for a separate spec. On iOS it comes with one more condition: Web Push reaches a web app only after it is added to the home screen, which iOS supports since version 16.4.
+That changed on December 8, 2026. The Worker now sends a Web Push notice to each device where someone turned the notices on, even with the phone locked. On iOS it comes with one more condition: Web Push reaches a web app only after it is added to the home screen, which iOS supports since version 16.4. I tested it on real iPhones with the PWA installed.
+
+It has a privacy cost. The contact's name now leaves my server through the push services of Apple, Google, and Mozilla. It travels encrypted, so they can't read it, but they do know when a notice reaches a device.
 
 ### iOS fights back
 
@@ -80,7 +82,7 @@ I skipped the baseline with Lighthouse and the iPhone, so I have sizes to show, 
 
 What weighs most on a cold start is downloading the bundle every time, and no amount of trimming removes that download. A service worker does. It is built with `vite-plugin-pwa` and precaches only the shell: the JavaScript and CSS of every chunk, `index.html`, the icons, the manifest, and the Latin font. The panel opens from disk.
 
-The panel's API returns patients' conversations: names, phone numbers, and messages. None of it is cached. This is the configuration, translated:
+The panel's API returns patients' conversations: names, phone numbers, and messages. None of it is cached. This is the first configuration, translated:
 
 ```ts
 import type { VitePWAOptions } from "vite-plugin-pwa";
@@ -110,6 +112,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
 };
 ```
 
+To receive Web Push, I later replaced the generated service worker with one of my own (`injectManifest`). The rule did not change: it precaches the shell and never stores an API response.
+
 The decision record lists what I ruled out:
 
 | Option | Why I ruled it out |
@@ -134,9 +138,9 @@ When I deploy a new version, the panel finds it on one of those checks and shows
 - **Update** activates the new service worker and reloads the panel with the new version.
 - **Later** closes the notice, and the panel keeps working on the version it has. The new one takes over the next time the app is fully closed and opened, without asking: that is the normal cycle of a service worker.
 
-The panel never reloads on its own, on purpose. An automatic reload keeps everyone on the latest version, but it could wipe out the reply someone was typing in the middle of a conversation.
+A new version never reloads the panel on its own, on purpose. An automatic reload keeps everyone on the latest version, but it could wipe out the reply someone was typing in the middle of a conversation.
 
-That choice moves a cost to the server. An installed panel can stay on an old version for a while, until someone taps "Update" or reopens the app, so a change to the panel's API stays backward compatible for one release, or the old panel fails with a visible error. And with two tabs open on a computer, updating one leaves the other on the old JavaScript: a lazy chunk it asks for later, such as the calendar, can fail until that tab reloads. That happens with any deploy, with or without a service worker.
+That choice moves a cost to the server. An installed panel can stay on an old version for a while, until someone taps "Update" or reopens the app, so a change to the panel's API stays backward compatible for one release, or the old panel fails with a visible error. And with two tabs open on a computer, updating one leaves the other on the old JavaScript: a lazy chunk it asks for later, such as the calendar, may no longer exist. That happens with any deploy, with or without a service worker. In that case the panel does reload by itself, once, because without that file the screen would not open anyway.
 
 ## When I would build a native app
 
