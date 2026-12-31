@@ -146,6 +146,7 @@ The repo is public, so anything on `main` can be read on GitHub, whether or not 
 2. **Review**: open a PR. Set `published` to the **Publication date**, the day the post should appear, in Pacific time (`America/Los_Angeles`). CI builds every post, including future ones, so `check:dist` and `check:a11y` check it now. Commit as `feat(blog): add post "<title>"`.
 3. **Scheduled post**: merge the PR. While `published` is after today, `pnpm run deploy` leaves the post out of every page, the sitemap, `llms.txt`, and the JSON-LD (`HIDE_SCHEDULED=true`, read in [`src/lib/post/collection.ts`](src/lib/post/collection.ts)). `pnpm dev` and `pnpm build` show it.
 4. **Published**: the post appears on the first deploy on or after its Publication date. Deploys are manual for now (see [Deployment](#deployment)), so run `pnpm run deploy` that day.
+5. **Shared**: an image that promotes the post outside the site, such as a LinkedIn image, carousel, or article cover, comes from the templates of the private brand repo, expected at `../brand` (its README, "Hacer una pieza"). Those templates make PNG and PDF files, so they are not for images inside a post: see [Post format](#post-format).
 
 ### Post format
 
@@ -163,6 +164,7 @@ Every post looks and reads the same. To change a rule, change this list and the 
 | Code colors come from Shiki themes chosen for contrast on the site background, light and dark | `markdown.shikiConfig` in [`astro.config.mjs`](astro.config.mjs); contrast by `check:a11y` (*checked*) |
 | Tables for comparisons and measurements, with units in the header (`p50 latency (ms)`) | Review |
 | Images only for diagrams that text cannot replace, such as which part talks to which. Each is an SVG with real text and its own dark-mode colors, in `src/assets/post/<slug>/`, referenced as `![alt](@/assets/post/<slug>/<name>.svg)`. The alt text states what the diagram shows, and the post reads complete without it. A translation uses its own copy with the text in Spanish, `<name>.es.svg` | `checkImage` in [`scripts/check-posts.mjs`](scripts/check-posts.mjs) (*checked*: SVG in that folder, alt text, dark-mode colors, at most 20 KB). The Markdown copy swaps each image for its alt text: `imagesAsText` in [`src/lib/post/markdown.ts`](src/lib/post/markdown.ts) |
+| Diagrams follow the brand: the light and dark text and accent colors of [`src/styles/global.css`](src/styles/global.css), Atkinson Hyperlegible Next embedded in the SVG, and boxes with a thin line and rounded corners. Start from [`message-flow.svg`](src/assets/post/stack-chosen-by-requirements/message-flow.svg) | Review |
 | A post with a case study links to it twice: in the line under the title ("Case study: …") and at the end, before "All posts" and the Markdown copy | [`src/components/post/PostPage.astro`](src/components/post/PostPage.astro) |
 
 ### Blog list
