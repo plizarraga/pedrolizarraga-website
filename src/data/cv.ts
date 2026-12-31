@@ -72,7 +72,7 @@ export const profile = {
 } as const;
 
 export const summary: string[] = [
-  "I'm Pedro Lizárraga, a Senior Software Engineer with 15+ years of experience building scalable, reliable web applications across healthcare, e-commerce, finance, transportation, and government. I specialize in TypeScript, Node.js, NestJS, React, Angular, GraphQL, Cloudflare Workers, Durable Objects, Cloudflare D1, and Epic FHIR integrations, and I hold the Apollo Graph Developer – Associate certification.",
+  "I'm Pedro Lizárraga, a Senior Software Engineer with 15+ years of experience. I help companies solve problems in their day-to-day operations with technology, and I've done it in healthcare, e-commerce, finance, transportation, and government. I build web applications with TypeScript, Node.js, React, Angular, and GraphQL, and I hold the Apollo Graph Developer – Associate certification.",
   'I also build AI agents with the Vercel AI SDK as a freelancer, and I conduct code reviews and mentor engineers in cross-functional Agile teams.',
 ];
 
