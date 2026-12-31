@@ -9,7 +9,7 @@ Recruiters and hiring managers evaluating Pedro for remote Senior Full-Stack rol
 _Avoid_: visitors, users, readers
 
 **Freelance client**:
-A business that could hire Pedro to build an AI agent. Secondary audience, served by its own section, never by the home page's main message.
+A business that could hire Pedro to solve a problem in its operation with software, such as an AI agent. Secondary audience, served by its own section, never by the home page's main message.
 _Avoid_: customer, lead, prospect
 
 ## Identity
@@ -23,15 +23,15 @@ The professional title line, "Senior Software Engineer | Full-Stack", worded ide
 _Avoid_: bio, title, tagline (that is the separate line below it)
 
 **Tagline**:
-The short line "Engineering decisions, measured.", which says how Pedro works: he decides with numbers he measured. It appears right under the Headline on the home page and the Links page. Like the Differentiators, it qualifies the Headline and never replaces it: the `<title>`, meta descriptions, and Open Graph image keep the Headline.
+The short line "Engineering decisions, measured.", which says how Pedro works: he decides with numbers he measured. It appears right under the Headline on the home page and the Links page. Like the Differentiator, it qualifies the Headline and never replaces it: the `<title>`, meta descriptions, and Open Graph image keep the Headline.
 _Avoid_: slogan, motto, subtitle, headline
 
 **Differentiator**:
-One of the two things that set Pedro apart from other full-stack engineers: healthcare platforms built on Epic FHIR and GraphQL, and AI agents. They qualify the Headline; they never replace it.
+What sets Pedro apart from other full-stack engineers: his method. He explains which options there were, why one won, and what it cost. It qualifies the Headline and never replaces it. AI agents are part of his work, not what defines him.
 _Avoid_: specialty, niche, USP
 
 **Domain**:
-A kind of business or product where Pedro has built software, backed by a Case study: healthcare, B2B commerce, electronic invoicing, and AI agents. Healthcare and AI agents are the Differentiators.
+A kind of business or product where Pedro has built software, backed by a Case study: healthcare, B2B commerce, electronic invoicing, and AI agents.
 _Avoid_: sector, industry, vertical, niche, finance (say electronic invoicing)
 
 ## Content
