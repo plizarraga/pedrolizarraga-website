@@ -9,7 +9,7 @@ tags:
   - iOS
 ---
 
-Estoy haciendo un agente de WhatsApp que responde preguntas y agenda citas para una clínica dental. Su panel es donde el equipo de la clínica lee y contesta las conversaciones: recepción casi siempre desde una computadora, y el personal médico desde un teléfono. Para el teléfono tuve que elegir entre una app en las tiendas y una PWA (una página web que se instala como app), y elegí la PWA. Este artículo cuenta por qué, qué me costó en iOS y qué hice para que se sienta como una app sin guardar datos de pacientes en el teléfono.
+Construí un agente de WhatsApp que responde preguntas y agenda citas para una clínica dental, en producción desde el 4 de diciembre de 2026. Su panel es donde el equipo de la clínica lee y contesta las conversaciones: recepción casi siempre desde una computadora, y el personal médico desde un teléfono. Para el teléfono tuve que elegir entre una app en las tiendas y una PWA (una página web que se instala como app), y elegí la PWA. Este artículo cuenta por qué, qué me costó en iOS y qué hice para que se sienta como una app sin guardar datos de pacientes en el teléfono.
 
 El repositorio es privado porque tiene los datos de la clínica, así que los hechos salen de sus registros de decisiones y sus documentos, y los tamaños salen de un build de producción del panel del 7 de noviembre.
 
@@ -73,16 +73,16 @@ Mi meta era 400 KB sin comprimir, y no llegué. Lo que queda es el piso del pane
 
 Me salté la medición inicial con Lighthouse y el iPhone, así que tengo tamaños para mostrar, no tiempos de arranque en frío.
 
-### Un service worker para el cascarón, nunca para los datos
+### Un service worker para la interfaz, nunca para los datos
 
-Lo que más pesa en un arranque en frío es descargar el bundle cada vez, y por más que lo recorte, esa descarga no desaparece. Con un service worker (un script que el navegador guarda y que puede responder sin red), sí. Está hecho con `vite-plugin-pwa` y guarda por adelantado solo el cascarón: el JavaScript y el CSS de cada chunk, `index.html`, los iconos, el manifest y la fuente latina. El panel abre desde el disco.
+Lo que más pesa en un arranque en frío es descargar el bundle cada vez, y por más que lo recorte, esa descarga no desaparece. Con un service worker (un script que el navegador guarda y que puede responder sin red), sí. Está hecho con `vite-plugin-pwa` y guarda por adelantado solo la interfaz: el JavaScript y el CSS de cada chunk, `index.html`, los iconos, el manifest y la fuente latina. El panel abre desde el disco.
 
 La API del panel devuelve conversaciones de pacientes: nombres, teléfonos y mensajes. Nada de eso se guarda en caché. Esta es la configuración:
 
 ```ts
 import type { VitePWAOptions } from "vite-plugin-pwa";
 
-/** El service worker del panel: guarda el cascarón, nunca la API. */
+/** El service worker del panel: guarda la interfaz, nunca la API. */
 export const pwaOptions: Partial<VitePWAOptions> = {
   // Una versión nueva muestra un aviso y espera al usuario: recargar
   // por su cuenta perdería una respuesta a medio escribir.

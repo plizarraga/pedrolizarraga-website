@@ -1,6 +1,6 @@
 ---
 title: Ingeniería de software con agentes, no vibe coding
-summary: 'Cómo hago solo un agente de WhatsApp con agentes de código: una entrevista antes del spec, TDD, dos jueces de revisión y evals con estadística.'
+summary: 'Cómo trabajo yo solo en un agente de WhatsApp, con agentes de código: una entrevista antes del spec, TDD, dos jueces de revisión y evals con estadística.'
 tags:
   - Agentes de IA
   - Claude Code
@@ -9,7 +9,7 @@ tags:
   - Evals de LLM
 ---
 
-Estoy haciendo un agente de WhatsApp que responde preguntas y agenda citas para una clínica dental. Lo hago solo, con Claude Code y OpenCode, y con un método en el que nada depende de que el modelo se acuerde. Este artículo trata de ese método, desde la idea hasta el pull request.
+Construí un agente de WhatsApp que responde preguntas y agenda citas para una clínica dental, en producción desde el 4 de diciembre de 2026. Trabajo en él yo solo, con Claude Code y OpenCode, y con un método en el que nada depende de que el modelo se acuerde. Este artículo trata de ese método, desde la idea hasta el pull request.
 
 En cinco semanas, del primer commit el 24 de octubre al 28 de noviembre: 646 commits, 384 pull requests fusionados, 266 issues cerrados y 9 releases. Todo pasó por el mismo flujo de trabajo.
 
@@ -17,7 +17,7 @@ El repositorio es privado porque tiene los datos de la clínica, así que los co
 
 ## Esto no es vibe coding
 
-Vibe coding es pedirle algo al modelo, aceptar lo que salga y seguir adelante mientras parezca funcionar. Está bien para un prototipo de fin de semana. No está bien para un sistema que va a agendar citas de pacientes reales y por el que un cliente pagó.
+Vibe coding es pedirle algo al modelo, aceptar lo que salga y seguir adelante mientras parezca funcionar. Está bien para un prototipo de fin de semana. No está bien para un sistema que agenda citas de pacientes reales y por el que un cliente pagó.
 
 Lo que hago es ingeniería de software con agentes de código. Las prácticas son las de siempre: diseño, especificación, pruebas, revisión, control de versiones y releases. Los agentes trabajan dentro de ellas. Escriben casi todo el código, pero yo decido qué se construye, cómo se valida y cuándo está terminado.
 

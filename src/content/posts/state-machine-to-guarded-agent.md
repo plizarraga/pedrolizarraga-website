@@ -12,7 +12,7 @@ tags:
   - LLM evals
 ---
 
-I am building a WhatsApp agent for a dental clinic. It answers questions about the clinic and books, moves, and cancels appointments. The first version was a state machine where the model never touched a tool. Two days later I replaced it with an agent loop. This post covers why, what "guarded" means in the code, what it cost in latency and tokens, and the mistakes it led to.
+I built a WhatsApp agent for a dental clinic. It answers questions about the clinic and books, moves, and cancels appointments. The first version was a state machine where the model never touched a tool. Two days later I replaced it with an agent loop. This post covers why, what "guarded" means in the code, what it cost in latency and tokens, and the mistakes it led to.
 
 The repository is private because it holds the clinic's data, so the code below is translated from the original and the numbers come from the project's decision records and benchmark runs.
 

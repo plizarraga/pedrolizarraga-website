@@ -105,7 +105,7 @@ export const roles: Record<string, RoleWords> = {
       'Diseñé estructuras escalables para la aplicación en Angular y mejoré la navegación y el comportamiento responsivo en los recorridos principales.',
       'Conecté el frontend por medio de servicios serverless de Node.js en AWS Lambda.',
       'Trabajé con producto, backend y QA en equipos Agile para planear, implementar, probar y publicar funciones para los clientes.',
-      'Hice code reviews y fui mentor de los ingenieros del equipo, también de los que recién llegaban.',
+      'Hice code reviews y fui mentor de los ingenieros del equipo, también de los recién llegados.',
     ],
     projects: {},
   },

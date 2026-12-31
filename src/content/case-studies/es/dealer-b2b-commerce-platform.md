@@ -14,7 +14,7 @@ Trabajé en esta única plataforma todo el tiempo que estuve en Fender, de octub
 Fui Senior Frontend Developer. Mi trabajo principal era el frontend en Angular. También trabajé en partes de los endpoints que usaba, que eran servicios serverless de Node.js en AWS Lambda.
 
 - Trabajé con producto, backend y QA en equipos Agile para planear, implementar, probar y publicar funciones para los distribuidores.
-- Hice code reviews y fui mentor de los ingenieros del equipo, también de los que recién llegaban.
+- Hice code reviews y fui mentor de los ingenieros del equipo, también de los recién llegados.
 
 ## Lo que construí
 

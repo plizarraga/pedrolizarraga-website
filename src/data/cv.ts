@@ -68,7 +68,7 @@ export const profile = {
     'Senior Full-Stack Software Engineer with 15+ years building web applications with TypeScript, Node.js, React, Angular, and GraphQL.',
   /** Third-person summary for machine readers, such as `/llms.txt`. */
   thirdPersonBio:
-    'Pedro Lizárraga is a Senior Software Engineer based in Mexicali, Baja California, Mexico, working remotely, with 15+ years of experience building web applications with TypeScript, Node.js, React, Angular, and GraphQL. Most recently he built GraphQL and Node.js services over Epic FHIR for a healthcare platform, and he is building AI agents with the Vercel AI SDK. Earlier he built core experiences for the dealer-facing B2B commerce platform of Fender Musical Instruments Corporation and migrated an electronic-invoicing SaaS to Ruby on Rails.',
+    'Pedro Lizárraga is a Senior Software Engineer based in Mexicali, Baja California, Mexico, working remotely, with 15+ years of experience building web applications with TypeScript, Node.js, React, Angular, and GraphQL. Most recently he built GraphQL and Node.js services over Epic FHIR for a healthcare platform, and he builds AI agents with the Vercel AI SDK. Earlier he built core experiences for the dealer-facing B2B commerce platform of Fender Musical Instruments Corporation and migrated an electronic-invoicing SaaS to Ruby on Rails.',
 } as const;
 
 export const summary: string[] = [
