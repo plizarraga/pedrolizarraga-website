@@ -76,7 +76,8 @@ Pedro Lizárraga's personal-brand website: who he is, what he has built, and how
 | `pnpm preview` | Builds and serves `dist/` with `wrangler dev`, the local Workers runtime |
 | `pnpm run deploy` | Builds and deploys to production, then submits the sitemap URLs to IndexNow (see [Deployment](#deployment)) |
 | `pnpm indexnow` | Submits the URLs in `dist/sitemap-0.xml` to IndexNow without deploying |
-| `pnpm og-image` | Regenerates `public/og-v5.png` after a change to the name, Headline, photo (`scripts/og-photo.jpg`), or site colors. Bump the version in its file name, in the script and in `src/lib/site.ts`, so search engines and social sites fetch the new image |
+| `pnpm og-image` | Regenerates `public/og-v6.png` after a change to the name, Headline, photo (`scripts/og-photo.jpg`), fonts, or site colors. Bump the version in its file name, in the script and in `src/lib/site.ts`, so search engines and social sites fetch the new image |
+| `uv run scripts/embed-diagram-font.py <diagram.svg>` | Puts the text font inside a post's SVG diagram, which the page shows as an image and so cannot use the page's fonts. Run it once on a new diagram with an empty `@font-face { }` rule in its `<style>`. Needs [uv](https://docs.astral.sh/uv/) |
 | `pnpm icons` | Regenerates `public/favicon.ico` from `public/favicon.svg`, the monogram ("pl" over a ruler) drawn for small sizes, and `public/apple-touch-icon.png` from `scripts/app-icon.svg`, the monogram for larger ones. Both are outlines, so they look the same on every computer. The desktop header draws `favicon.svg` inline in `src/layouts/SiteHeader.astro`: change both together |
 
 `pnpm build` writes one HTML page per route plus the files for crawlers and LLMs:
@@ -89,7 +90,7 @@ dist/
 ├── experience.md, work/<slug>.md, blog/<slug>.md
 ├── llms.txt, robots.txt
 ├── sitemap-index.xml, sitemap-0.xml
-└── _headers, og-v5.png, favicon.svg, favicon.ico, apple-touch-icon.png, pedro-lizarraga-cv.pdf, <IndexNow key>.txt
+└── _headers, og-v6.png, favicon.svg, favicon.ico, apple-touch-icon.png, pedro-lizarraga-cv.pdf, <IndexNow key>.txt
 ```
 
 ## Content rules
@@ -97,7 +98,7 @@ dist/
 Every change to the site's text follows these rules. Terms in bold are defined in [`GLOSSARY.md`](GLOSSARY.md).
 
 - **The CV Master is the only source of the CV and the case studies.** That content lives in [`src/data/cv.ts`](src/data/cv.ts) and in one Markdown file per case study in [`src/content/case-studies/`](src/content/case-studies), whose frontmatter fields are defined in [`src/content.config.ts`](src/content.config.ts). Every fact comes from the **CV Master**, a file in a separate private repo, or from interview answers the owner confirmed. When the CV Master changes, these files are updated by hand: see [Syncing the CV Master](#syncing-the-cv-master).
-- **Posts cite their project.** A **Post** in [`src/content/posts/`](src/content/posts) is the owner's own writing. Its facts and numbers come from the project's repository (decision records, commits, issues, measurements), and the post says what was measured and how. The AI Appointment Agent's repository is expected at `../../../herramientas/agent-template`: check a post's numbers there before publishing. Code from a private repository is quoted only from generic modules, translated, never from client data. A post never contradicts its case study: fix the case study in the same change.
+- **Posts cite their project.** A **Post** in [`src/content/posts/`](src/content/posts) is the owner's own writing. Its facts and numbers come from the project's repository (decision records, commits, issues, measurements), and the post says what was measured and how. The AI Appointment Agent's repository is expected at `../../../archivo/agent-template`: check a post's numbers there before publishing. Code from a private repository is quoted only from generic modules, translated, never from client data. A post never contradicts its case study: fix the case study in the same change.
 - **No invented numbers or names.** Add no metric the owner has not confirmed, and never name a client the owner keeps private. No client data (prices, addresses, staff names) and no real conversations, even anonymized.
 - **The AI agent stays "in development"** until it is actually in production.
 - **English only** for now.
@@ -151,8 +152,8 @@ The **CV Master** is `master/CV_MASTER.md` in the private career repo, expected 
 
 ```text
 pedrolizarraga-website/
-├── public/                # Copied to dist/ as is: _headers, favicons, og-v5.png, CV PDF
-├── scripts/               # og-image.mjs and og-photo.jpg (public/og-v5.png), icons.mjs and app-icon.svg (favicon.ico, apple-touch-icon.png), check-deploy-branch.mjs (deploys only from main), check-cv-master.mjs (checks cv.ts against the CV Master before each deploy), check-posts.mjs (checks post sources before each build), check-dist.mjs and check-a11y.mjs (check dist/ after each build), screenshot.mjs and lib/serve-dist.mjs (serve dist/ in Chromium), indexnow.mjs (after each deploy)
+├── public/                # Copied to dist/ as is: _headers, favicons, og-v6.png, CV PDF
+├── scripts/               # og-image.mjs and og-photo.jpg (public/og-v6.png), embed-diagram-font.py (the font inside a post's SVG diagram), icons.mjs and app-icon.svg (favicon.ico, apple-touch-icon.png), check-deploy-branch.mjs (deploys only from main), check-cv-master.mjs (checks cv.ts against the CV Master before each deploy), check-posts.mjs (checks post sources before each build), check-dist.mjs and check-a11y.mjs (check dist/ after each build), screenshot.mjs and lib/serve-dist.mjs (serve dist/ in Chromium), indexnow.mjs (after each deploy)
 ├── src/
 │   ├── pages/             # Routes only, plus robots.txt, llms.txt, and the .md copies
 │   ├── layouts/           # BaseLayout (meta tags, canonical URL, JSON-LD), SiteHeader, SiteFooter
