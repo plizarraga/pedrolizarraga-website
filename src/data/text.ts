@@ -47,6 +47,41 @@ const en = {
     htmlVersion: 'HTML version',
     diagram: 'Diagram',
   },
+  experiencePage: {
+    title: `Experience · ${profile.name}, Senior Software Engineer`,
+    description: `Full CV of ${profile.name}, Senior Software Engineer: roles at Publicis Sapient, Fender, and docDigitales, plus skills, projects, certifications, and education.`,
+    summary: 'Summary',
+    skills: 'Skills',
+    roles: 'Professional experience',
+    projects: 'Selected projects',
+    certifications: 'Certifications',
+    education: 'Education',
+    languages: 'Languages',
+    email: 'Email',
+  },
+  caseStudyPage: {
+    /** After the title in the page title, the Markdown copy and the JSON-LD. */
+    kind: 'case study',
+    posts: 'Posts about this project',
+    sourceCode: 'Source code',
+    productSite: 'Product site',
+    allExperience: 'All experience',
+  },
+  blogPage: {
+    description: `Technical writing by ${profile.name}, Senior Software Engineer: how I design, test, and ship software, starting with a WhatsApp AI agent.`,
+    lede: `I'm ${profile.name}, a Senior Software Engineer. Here I write about the decisions behind what I build: what I chose, what it cost, and what I got wrong.`,
+  },
+  linksPage: {
+    title: `Links · ${profile.name}`,
+    description: `${profile.name}, ${profile.jobTitle}: website, LinkedIn, GitHub, blog, email, and social profiles.`,
+    /** Names the owner and what he does (README "Content rules"). */
+    intro: `I'm ${profile.name}, a ${profile.jobTitle}. Start with my work, or email me.`,
+    latestPost: 'Latest post',
+    website: 'Website',
+    websiteDetail: 'Experience and case studies',
+    blogDetail: 'The decisions behind my projects',
+    social: 'Social',
+  },
 };
 
 const es: typeof en = {
@@ -89,6 +124,39 @@ const es: typeof en = {
     by: 'Por',
     htmlVersion: 'Versión HTML',
     diagram: 'Diagrama',
+  },
+  experiencePage: {
+    title: `Experiencia · ${profile.name}, ingeniero de software`,
+    description: `CV completo de ${profile.name}, ingeniero de software senior: Publicis Sapient, Fender y docDigitales, más habilidades, proyectos, certificaciones y estudios.`,
+    summary: 'Resumen',
+    skills: 'Habilidades',
+    roles: 'Experiencia profesional',
+    projects: 'Proyectos seleccionados',
+    certifications: 'Certificaciones',
+    education: 'Estudios',
+    languages: 'Idiomas',
+    email: 'Correo',
+  },
+  caseStudyPage: {
+    kind: 'caso de estudio',
+    posts: 'Artículos sobre este proyecto',
+    sourceCode: 'Código fuente',
+    productSite: 'Sitio del producto',
+    allExperience: 'Experiencia completa',
+  },
+  blogPage: {
+    description: `Artículos técnicos de ${profile.name}, ingeniero de software senior: cómo diseño, pruebo y publico software, empezando por un agente de IA para WhatsApp.`,
+    lede: `Soy ${profile.name}, ingeniero de software senior. Aquí escribo sobre las decisiones detrás de lo que construyo: qué elegí, qué costó y en qué me equivoqué.`,
+  },
+  linksPage: {
+    title: `Enlaces · ${profile.name}`,
+    description: `${profile.name}, ingeniero de software senior: sitio web, LinkedIn, GitHub, blog, correo y redes sociales.`,
+    intro: `Soy ${profile.name}, ingeniero de software senior. Empieza por mi trabajo o escríbeme.`,
+    latestPost: 'Artículo más reciente',
+    website: 'Sitio web',
+    websiteDetail: 'Experiencia y casos de estudio',
+    blogDetail: 'Las decisiones detrás de mis proyectos',
+    social: 'Redes sociales',
   },
 };
 

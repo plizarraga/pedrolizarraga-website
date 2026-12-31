@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import CaseStudyPage from '@/components/case-study/CaseStudyPage.astro';
+import { getCaseStudies } from '@/lib/case-study/collection';
+
+export const getStaticPaths = (async () =>
+  (await getCaseStudies('es')).map((study) => ({ params: { slug: study.id }, props: { study } }))) satisfies GetStaticPaths;
+
+const { study } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+---
+
+<CaseStudyPage {study} lang="es" />

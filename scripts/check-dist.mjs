@@ -18,6 +18,8 @@ const DATE_KEYS = ['datePublished', 'dateModified'];
 const SPANISH_ROOT = '/es';
 /** What a link from a Spanish page says when it leads to a page that is only in English. */
 const ENGLISH_ONLY_NOTE = 'en inglés';
+/** The pages that stay in English on purpose (README "Two languages"). Every other page needs its Spanish version. */
+const ENGLISH_ONLY = ['/404', '/blog/state-machine-to-guarded-agent'];
 
 const failures = [];
 const fail = (where, message) => failures.push(`${where}: ${message}`);
@@ -82,8 +84,8 @@ for (const page of pages.filter((page) => ['/', SPANISH_ROOT].includes(routeOf(p
 
 /**
  * The language of a page and its pair in the other one: `<html lang>`, `hreflang` alternates that name the same three
- * URLs on both pages, the visible language link in the header and the footer, and, on a Spanish page, links that go to
- * the Spanish version when there is one and say so when there is not.
+ * URLs on both pages, the visible language link in the header and the footer (once on the Links page, which has
+ * neither), and, on a Spanish page, links that go to the Spanish version when there is one and say so when there is not.
  */
 function checkLanguage(where, route, html) {
   const lang = isSpanish(route) ? 'es' : 'en';
@@ -94,6 +96,8 @@ function checkLanguage(where, route, html) {
   const spanish = spanishRoute(route);
   if (lang === 'es' && !routes.has(english)) fail(where, `is a translation of ${english}, which does not exist`);
   const paired = routes.has(english) && routes.has(spanish);
+  if (lang === 'en' && !paired && !ENGLISH_ONLY.includes(route)) fail(where, `has no Spanish version at ${spanish}`);
+  if (paired && ENGLISH_ONLY.includes(english)) fail(where, `${english} is listed in ENGLISH_ONLY and has a Spanish version`);
 
   const alternates = [...html.matchAll(/<link([^>]+hreflang=[^>]*)>/g)].map(([, a]) => `${attribute(a, 'hreflang')} ${attribute(a, 'href')}`);
   const url = (path) => new URL(path, site).href;
@@ -107,31 +111,46 @@ function checkLanguage(where, route, html) {
   const isLanguageLink = ({ attrs }) => attribute(attrs, 'lang') === other && attribute(attrs, 'hreflang') === other;
   const targets = links.filter(isLanguageLink).map(({ attrs }) => attribute(attrs, 'href'));
   const target = lang === 'es' ? english : spanish;
-  if (targets.length !== (paired ? 2 : 0) || targets.some((href) => href !== target)) {
-    fail(where, `language links are [${targets.join(', ')}], expected ${paired ? `${target} in the header and the footer` : 'none'}`);
+  const wanted = !paired ? 0 : html.includes('<footer class="site-footer"') ? 2 : 1;
+  if (targets.length !== wanted || targets.some((href) => href !== target)) {
+    fail(where, `language links are [${targets.join(', ')}], expected ${wanted ? `${wanted} to ${target}` : 'none'}`);
   }
 
   if (lang === 'en') return;
   for (const link of links.filter((link) => !isLanguageLink(link))) {
     const href = (attribute(link.attrs, 'href') ?? '').split(/[#?]/)[0];
+    if (href.endsWith('.pdf') && !link.text.includes(ENGLISH_ONLY_NOTE)) fail(where, `links to ${href} without saying "${ENGLISH_ONLY_NOTE}": "${link.text}"`);
+    if (href.endsWith('.md') && !isSpanish(href)) fail(where, `links to the English Markdown copy ${href}`);
     if (!routes.has(href) || isSpanish(href)) continue;
     if (routes.has(spanishRoute(href))) fail(where, `links to ${href}, which has a Spanish version`);
     else if (!link.text.includes(ENGLISH_ONLY_NOTE)) fail(where, `links to the English page ${href} without saying "${ENGLISH_ONLY_NOTE}": "${link.text}"`);
   }
 }
 
-/** What a translation must keep from its English source, counted in the Markdown copies. */
-function contentShape(markdown) {
-  const shape = { sections: 0, 'code blocks': 0, 'table rows': 0 };
+/**
+ * What a translation must keep from its English source, read from the Markdown copies: the sections, in order and at the
+ * same heading level, and what each one holds. Each section starts at its heading, the first one at the page title.
+ */
+function sectionsOf(markdown) {
+  const sections = [];
   let inCode = false;
   for (const line of markdown.split('\n')) {
+    const heading = !inCode && line.match(/^(#+) (.+)/);
+    if (heading) {
+      sections.push({ title: heading[2], level: heading[1].length, holds: { bullets: 0, steps: 0, 'code blocks': 0, 'table rows': 0, paragraphs: 0 } });
+      continue;
+    }
+    const { holds } = sections.at(-1) ?? { holds: {} };
     if (line.startsWith('```')) {
-      if (!inCode) shape['code blocks'] += 1;
+      if (!inCode) holds['code blocks'] += 1;
       inCode = !inCode;
-    } else if (!inCode && line.startsWith('## ')) shape.sections += 1;
-    else if (!inCode && line.startsWith('|')) shape['table rows'] += 1;
+    } else if (inCode || !line.trim()) continue;
+    else if (/^\s*- /.test(line)) holds.bullets += 1;
+    else if (/^\s*\d+\. /.test(line)) holds.steps += 1;
+    else if (line.startsWith('|')) holds['table rows'] += 1;
+    else holds.paragraphs += 1;
   }
-  return shape;
+  return sections;
 }
 
 /** Every figure with how often it appears ("318" → 2). Digits that belong to a name, such as "D1", are not figures. */
@@ -141,12 +160,20 @@ function figureCounts(markdown) {
   return counts;
 }
 
-/** A translation is complete: same sections, code blocks and table rows as its English source, and the same figures. */
+/** A translation is complete: the same sections as its English source, each with as much in it, and the same figures. */
 function checkTranslation(copy, source) {
   const [translated, english] = [copy, source].map((path) => read(join(dist, path)));
-  const [shape, expected] = [contentShape(translated), contentShape(english)];
-  for (const [name, count] of Object.entries(expected)) {
-    if (shape[name] !== count) fail(copy, `has ${shape[name]} ${name}, its English source has ${count}`);
+  const [sections, expected] = [sectionsOf(translated), sectionsOf(english)];
+  const outline = (list) => list.map(({ level }) => level).join();
+  if (outline(sections) !== outline(expected)) {
+    fail(copy, `has ${sections.length} headings of levels ${outline(sections)}, its English source ${expected.length} of levels ${outline(expected)}`);
+  } else {
+    for (const [index, { title, holds }] of expected.entries()) {
+      for (const [name, count] of Object.entries(holds)) {
+        const found = sections[index].holds[name];
+        if (found !== count) fail(copy, `"${sections[index].title}" has ${found} ${name}, "${title}" in English has ${count}`);
+      }
+    }
   }
   const [figures, expectedFigures] = [figureCounts(translated), figureCounts(english)];
   for (const figure of new Set([...figures.keys(), ...expectedFigures.keys()])) {
@@ -270,12 +297,17 @@ for (const copy of all.filter((path) => path.endsWith('.md'))) {
   const rule = headers.split(/\n(?=\S)/).find((block) => block.startsWith(copy + '\n'));
   if (!exists.has(`${html}.html`)) fail(copy, `has no HTML page at ${html}`);
   if (isSpanish(html) && exists.has(englishRoute(copy))) checkTranslation(copy, englishRoute(copy));
+  if (!isSpanish(html) && routes.has(spanishRoute(html)) && !exists.has(spanishRoute(copy))) fail(copy, `has no Spanish copy at ${spanishRoute(copy)}`);
   if (!rule?.includes(`Link: <${new URL(html, site).href}>; rel="canonical"`)) fail('_headers', `no canonical Link rule for ${copy}`);
 }
 
-// llms.txt only links to files the site serves.
+// llms.txt only links to files the site serves, and lists every Markdown copy, in both languages.
 if (exists.has('/llms.txt')) {
-  for (const [, url] of read(join(dist, 'llms.txt')).matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
+  const index = read(join(dist, 'llms.txt'));
+  for (const copy of all.filter((path) => path.endsWith('.md'))) {
+    if (!index.includes(`](${new URL(copy, site).href})`)) fail('llms.txt', `does not list ${copy}`);
+  }
+  for (const [, url] of index.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
     if (!url.startsWith(site)) continue;
     const path = new URL(url).pathname;
     if (!exists.has(path) && !exists.has(`${path}.html`)) fail('llms.txt', `links to ${url}, which is not in dist`);

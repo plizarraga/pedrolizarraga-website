@@ -1,0 +1,20 @@
+---
+// The title of a Post as a link, in a list on a page in either language. A post with no translation links to the
+// English page: LocalLink says so, and the title is marked as English for a screen reader.
+import LocalLink from '@/components/i18n/LocalLink.astro';
+import type { Lang } from '@/lib/i18n/languages';
+import type { Post } from '@/lib/post/collection';
+import { postPath } from '@/lib/post/paths';
+
+interface Props {
+  post: Post;
+  /** The language the post can be read in, from `getListedPosts()`. */
+  postLang: Lang;
+  /** The language of the page. */
+  lang: Lang;
+}
+
+const { post, postLang, lang, ...rest } = Astro.props;
+---
+
+<LocalLink path={postPath(post.id)} {lang} {...rest}>{postLang === lang ? post.data.title : <span lang={postLang}>{post.data.title}</span>}</LocalLink>

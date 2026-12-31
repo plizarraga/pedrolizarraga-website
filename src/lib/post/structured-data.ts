@@ -1,7 +1,7 @@
 import { personSchema } from '@/lib/cv/structured-data';
-import type { Lang } from '@/lib/i18n/languages';
+import { localePath, type Lang } from '@/lib/i18n/languages';
 import type { JsonLd } from '@/lib/json-ld';
-import { publicationDateTime, type Post } from '@/lib/post/collection';
+import { publicationDateTime, type ListedPost, type Post } from '@/lib/post/collection';
 import { BLOG_PATH, postPath } from '@/lib/post/paths';
 import { absoluteUrl } from '@/lib/site';
 
@@ -25,9 +25,9 @@ export function postSchema(post: Post, lang: Lang = 'en'): JsonLd {
   };
 }
 
-/** `Blog` for the blog index, listing every post. */
-export function blogSchema(posts: Post[], name: string): JsonLd {
-  const url = absoluteUrl(BLOG_PATH);
+/** `Blog` for the blog index, listing every post. A post not in the page's language says which one it is in. */
+export function blogSchema(posts: ListedPost[], name: string, lang: Lang = 'en'): JsonLd {
+  const url = absoluteUrl(localePath(BLOG_PATH, lang));
 
   return {
     '@context': 'https://schema.org',
@@ -35,12 +35,13 @@ export function blogSchema(posts: Post[], name: string): JsonLd {
     url,
     mainEntityOfPage: url,
     name,
-    inLanguage: 'en',
-    author: personSchema(),
-    blogPost: posts.map((post) => ({
+    inLanguage: lang,
+    author: personSchema(lang),
+    blogPost: posts.map(({ post, lang: postLang }) => ({
       '@type': 'BlogPosting',
       headline: post.data.title,
-      url: absoluteUrl(postPath(post.id)),
+      url: absoluteUrl(postPath(post.id, postLang)),
+      ...(postLang !== lang && { inLanguage: postLang }),
       datePublished: publicationDateTime(post.data.published),
     })),
   };

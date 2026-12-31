@@ -2,14 +2,16 @@
 import type { Project } from '@/data/cv';
 import CaseStudyLink from '@/components/case-study/CaseStudyLink.astro';
 import DateRange from '@/components/DateRange.astro';
+import type { Lang } from '@/lib/i18n/languages';
 
 interface Props {
   project: Project;
   /** Heading level, so the entry fits under a role (h4) or a section (h3). */
   level: 3 | 4;
+  lang: Lang;
 }
 
-const { project, level } = Astro.props;
+const { project, level, lang } = Astro.props;
 const Heading = `h${level}` as const;
 ---
 
@@ -18,7 +20,7 @@ const Heading = `h${level}` as const;
     {project.url ? <a href={project.url}>{project.name}</a> : project.name}
     {project.status && <span class="meta status"> ({project.status})</span>}
   </Heading>
-  <p class="meta"><DateRange start={project.start} end={project.end} /></p>
+  <p class="meta"><DateRange start={project.start} end={project.end} {lang} /></p>
   <ul>
     {project.bullets.map((bullet) => <li>{bullet}</li>)}
   </ul>
@@ -29,5 +31,5 @@ const Heading = `h${level}` as const;
       </p>
     )
   }
-  {project.caseStudySlug && <CaseStudyLink slug={project.caseStudySlug} />}
+  {project.caseStudySlug && <CaseStudyLink slug={project.caseStudySlug} {lang} />}
 </section>

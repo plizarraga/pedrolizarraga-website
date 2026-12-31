@@ -71,14 +71,15 @@ export function homePageSchema(lang: Lang = 'en'): JsonLd {
   };
 }
 
-/** `WebPage` about Pedro, for pages other than the home page. */
-export function webPageSchema(path: string, name: string): JsonLd {
+/** `WebPage` about Pedro, for pages other than the home page, from the page's English path. */
+export function webPageSchema(path: string, name: string, lang: Lang = 'en'): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    url: absoluteUrl(path),
+    url: absoluteUrl(localePath(path, lang)),
     name,
+    ...(lang !== 'en' && { inLanguage: lang }),
     dateModified: lastModified,
-    about: personSchema(),
+    about: personSchema(lang),
   };
 }

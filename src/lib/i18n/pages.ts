@@ -19,8 +19,7 @@ export async function hasPage(path: string, lang: Lang): Promise<boolean> {
   if (!slug) return hasRoute(localePath(path, lang));
   if (!hasRoute(localePath(`/${section}/[slug]`, lang))) return false;
   if (section === 'blog') return (await getPosts(lang)).some((post) => post.id === slug);
-  // A case study with only its frontmatter is listed on the home page, but has no page yet.
-  if (section === 'work') return (await getCaseStudies(lang)).some((study) => study.id === slug && study.body?.trim());
+  if (section === 'work') return (await getCaseStudies(lang)).some((study) => study.id === slug);
   return false;
 }
 

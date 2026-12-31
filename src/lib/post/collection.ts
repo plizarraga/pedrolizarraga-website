@@ -55,7 +55,24 @@ async function getSpanishPosts(): Promise<Post[]> {
   });
 }
 
-/** The posts about one case study, newest first. */
-export async function getPostsAbout(caseStudySlug: string): Promise<Post[]> {
-  return (await getPosts()).filter((post) => post.data.caseStudy === caseStudySlug);
+/** A post in a list, and the language it can be read in. */
+export interface ListedPost {
+  post: Post;
+  lang: Lang;
+}
+
+/** Every post for a list on a page in this language, newest first: the translation, or the English post while there is none. */
+export async function getListedPosts(lang: Lang): Promise<ListedPost[]> {
+  const posts = await getPosts();
+  if (lang === 'en') return posts.map((post) => ({ post, lang }));
+  const translations = await getPosts(lang);
+  return posts.map((source) => {
+    const translation = translations.find(({ id }) => id === source.id);
+    return translation ? { post: translation, lang } : { post: source, lang: 'en' };
+  });
+}
+
+/** The posts about one case study, for a list on a page in this language, newest first. */
+export async function getPostsAbout(caseStudySlug: string, lang: Lang): Promise<ListedPost[]> {
+  return (await getListedPosts(lang)).filter(({ post }) => post.data.caseStudy === caseStudySlug);
 }

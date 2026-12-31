@@ -1,83 +1,81 @@
-import {
-  certifications,
-  education,
-  profile,
-  roles,
-  selectedProjects,
-  skills,
-  spokenLanguages,
-  summary,
-  type Project,
-} from '@/data/cv';
+import type { Project } from '@/data/cv';
+import { text } from '@/data/text';
 import { caseStudyMarkdownPath } from '@/lib/case-study/paths';
+import { cvIn } from '@/lib/cv/localized';
+import { EXPERIENCE_PATH } from '@/lib/cv/paths';
 import { formatDateRange, formatPartialDate } from '@/lib/dates';
+import { localePath, type Lang } from '@/lib/i18n/languages';
 import { bulletList } from '@/lib/markdown';
 import { CV_PDF_PATH, absoluteUrl } from '@/lib/site';
 
-function projectBlock(project: Project, heading: string): string[] {
+function projectBlock(project: Project, heading: string, lang: Lang): string[] {
   const name = project.url ? `[${project.name}](${project.url})` : project.name;
   const status = project.status ? ` (${project.status})` : '';
 
   return [
     `${heading} ${name}${status}`,
     '',
-    formatDateRange(project.start, project.end),
+    formatDateRange(project.start, project.end, lang),
     '',
     ...bulletList(project.bullets),
     ...(project.environment ? ['', `Stack: ${project.environment.join(', ')}`] : []),
     ...(project.caseStudySlug
-      ? ['', `Case study: ${absoluteUrl(caseStudyMarkdownPath(project.caseStudySlug))}`]
+      ? ['', `${text[lang].post.caseStudy}: ${absoluteUrl(caseStudyMarkdownPath(project.caseStudySlug, lang))}`]
       : []),
     '',
   ];
 }
 
-/** The full CV as Markdown, served at `/experience.md` for LLMs and agents. */
-export function experienceMarkdown(): string {
+/** The full CV as Markdown, served at `/experience.md` and `/es/experience.md` for LLMs and agents. */
+export function experienceMarkdown(lang: Lang = 'en'): string {
+  const { profile, summary, skills, roles, selectedProjects, certifications, education, spokenLanguages } = cvIn(lang);
+  const t = text[lang].experiencePage;
+  /** The PDF is only in English; a Spanish copy says so. */
+  const pdf = lang === 'en' ? 'PDF' : `PDF (${text[lang].inEnglish})`;
   const lines = [
-    `# ${profile.name}: Experience`,
+    `# ${profile.name}: ${text[lang].nav.experience}`,
     '',
     `${profile.headline} · ${profile.location} · ${profile.workMode}`,
     '',
-    `Email: ${profile.email} · LinkedIn: ${profile.linkedin.url} · GitHub: ${profile.github.url}`,
+    `${t.email}: ${profile.email} · LinkedIn: ${profile.linkedin.url} · GitHub: ${profile.github.url}`,
     '',
-    `HTML version: ${absoluteUrl('/experience')} · PDF: ${absoluteUrl(CV_PDF_PATH)}`,
+    `${text[lang].post.htmlVersion}: ${absoluteUrl(localePath(EXPERIENCE_PATH, lang))} · ${pdf}: ${absoluteUrl(CV_PDF_PATH)}`,
     '',
-    '## Summary',
+    `## ${t.summary}`,
     '',
     ...summary.flatMap((paragraph) => [paragraph, '']),
-    '## Skills',
+    `## ${t.skills}`,
     '',
     ...skills.map((group) => `- **${group.label}:** ${group.items.join(', ')}`),
     '',
-    '## Experience',
+    `## ${text[lang].nav.experience}`,
     '',
     ...roles.flatMap((role) => [
       `### ${role.title} · ${role.company}`,
       '',
-      `${formatDateRange(role.start, role.end)} · ${role.location}`,
+      `${formatDateRange(role.start, role.end, lang)} · ${role.location}`,
       '',
-      ...role.projects.flatMap((project) => projectBlock(project, '####')),
+      ...role.projects.flatMap((project) => projectBlock(project, '####', lang)),
       ...(role.bullets.length > 0 ? [...bulletList(role.bullets), ''] : []),
       ...(role.environment ? [`Stack: ${role.environment.join(', ')}`, ''] : []),
       ...(role.caseStudySlug
-        ? [`Case study: ${absoluteUrl(caseStudyMarkdownPath(role.caseStudySlug))}`, '']
+        ? [`${text[lang].post.caseStudy}: ${absoluteUrl(caseStudyMarkdownPath(role.caseStudySlug, lang))}`, '']
         : []),
     ]),
-    '## Selected projects',
+    `## ${t.projects}`,
     '',
-    ...selectedProjects.flatMap((project) => projectBlock(project, '###')),
-    '## Certifications',
+    ...selectedProjects.flatMap((project) => projectBlock(project, '###', lang)),
+    `## ${t.certifications}`,
     '',
     ...bulletList(
-      certifications.map((c) => `${c.name} · ${c.issuer}${c.date ? ` · ${formatPartialDate(c.date)}` : ''}`),
+      certifications.map((c) => `${c.name} · ${c.issuer}${c.date ? ` · ${formatPartialDate(c.date, lang)}` : ''}`),
     ),
     '',
-    '## Education',
+    `## ${t.education}`,
     '',
     `${education.degree} · ${education.institution} · ${education.location} · ${education.start}–${education.end}`,
     '',
-    '## Languages',
+    `## ${t.languages}`,
     '',
     spokenLanguages.join(', '),
     '',
