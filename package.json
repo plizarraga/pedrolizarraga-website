@@ -33,6 +33,6 @@
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
