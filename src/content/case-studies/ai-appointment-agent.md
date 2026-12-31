@@ -6,7 +6,7 @@ role: Freelance Software Engineer
 organization: Independent
 start: '2026-10'
 end: null
-status: staging
+status: in production
 note: I do not name the clinic.
 stack:
   - TypeScript
@@ -67,4 +67,4 @@ The official WhatsApp Cloud API adds a problem of its own: the business number c
 
 ## Status
 
-The implementation for the clinic is in progress, so there are no results to report yet. The repository is private because it holds the clinic's real data. I am considering publishing it with fictional data once it is finished, as a template for other businesses.
+The agent has been in production since December 4, 2026, on the clinic's own WhatsApp number. I have no results to report yet. The repository is private because it holds the clinic's real data. I am considering publishing it with fictional data, as a template for other businesses.

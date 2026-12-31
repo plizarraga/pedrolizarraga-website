@@ -9,7 +9,7 @@ tags:
   - Arquitectura de software
 ---
 
-Estoy construyendo un agente de WhatsApp que responde preguntas y agenda citas para una clínica dental. Varias personas me han preguntado por qué lo hice en Cloudflare y no con el stack que usa la mayoría de los bots de WhatsApp: Next.js, Supabase, un VPS, un proveedor intermediario para WhatsApp y Chatwoot como bandeja de entrada. La respuesta corta es que escribí lo que el agente tiene que garantizar, y cada pieza tuvo que ganarse su lugar frente a esa lista. Aquí te cuento los cuatro requisitos, la pieza que eligió cada uno, lo que costó y cuándo elegiría el otro stack.
+Hice un agente de WhatsApp que responde preguntas y agenda citas para una clínica dental, y está en producción desde el 4 de diciembre de 2026. Varias personas me han preguntado por qué corre en Cloudflare y no con el stack que usa la mayoría de los bots de WhatsApp: Next.js, Supabase, un VPS, un proveedor intermediario para WhatsApp y Chatwoot como bandeja de entrada. La respuesta corta es que escribí lo que el agente tiene que garantizar, y cada pieza tuvo que ganarse su lugar frente a esa lista. Aquí te cuento los cuatro requisitos, la pieza que eligió cada uno, lo que costó y cuándo elegiría el otro stack.
 
 El repositorio es privado porque tiene los datos de la clínica, así que los hechos salen de sus registros de decisiones, de las corridas de los evals (las pruebas automáticas del agente) y de mis notas de la semana anterior a que existiera. El gasto mensual sale del panel de OpenRouter.
 
@@ -46,7 +46,7 @@ El agente tiene que garantizar cuatro cosas:
 | Frontend del panel | Next.js | React, Vite y shadcn/ui | Un panel administrativo no necesita SEO |
 | Reservas | Cal.com o Calendly | Un motor propio en D1 | Las citas no viven en el sistema de otro |
 | Calendario | Composio | API de Google Calendar | Sin intermediario de pago para pocas llamadas |
-| Modelos | Un proveedor, directo | OpenRouter y una fábrica | Un modelo por tarea, reemplazable |
+| Modelos | Un proveedor, directo | OpenRouter, con los modelos en la configuración | Un modelo por tarea, y se cambia sin tocar el código |
 
 Así viaja un mensaje por esas piezas:
 
@@ -58,7 +58,7 @@ Algunas necesitan más que una fila de la tabla.
 
 **D1.** Cada reserva se vuelve a revisar al confirmar y se escribe de forma atómica (se guarda completa o no se guarda), respetando la capacidad de cada recurso. Postgres lo haría igual de bien, así que no elegí D1 por las escrituras atómicas. Lo elegí porque vive junto al Worker, y cada cliente tiene su propia base de datos, además de su propio Worker y su número de WhatsApp. Google Calendar se sincroniza por su API con las credenciales de la clínica: los eventos externos entran como horario ocupado, y las citas salen después de que D1 las guardó.
 
-**OpenRouter.** Uso un modelo por tarea: `google/gemini-3.1-flash-lite` clasifica la conducta y detecta si piden hablar con una persona, y `openai/gpt-4.1-mini` lleva la conversación. Con un solo proveedor quedaba amarrado a sus modelos. OpenRouter es el único intermediario que acepté, y por eso lo dejé reemplazable: una fábrica crea los modelos según la configuración, así que pasar directo a Anthropic, OpenAI o Google es cambiar una variable y su API key, no el código.
+**OpenRouter.** Uso un modelo por tarea: `google/gemini-3.1-flash-lite` clasifica la conducta y detecta si piden hablar con una persona, y `openai/gpt-4.1-mini` lleva la conversación. Con un solo proveedor quedaba amarrado a sus modelos. OpenRouter es el único intermediario que acepté, y por eso lo dejé reemplazable: el código lee de la configuración qué proveedor y qué modelos usar, así que pasar directo a Anthropic, OpenAI o Google es cambiar una variable y su API key, no el código.
 
 ```ts
 /** Modelos por defecto de cada proveedor, si la configuración no los define. */
@@ -88,13 +88,13 @@ function createModels(env: Env): ModelSet {
 
 - **D1 es SQLite, no Postgres.** No tiene pgvector, y los reportes pesados sobre todo el historial le costarían trabajo. Hoy ninguna de las dos cosas importa para una sola clínica.
 - **Quedo atado a Cloudflare.** Durable Objects, D1 y las alarmas no tienen un reemplazo directo en otro lado. El acceso a los datos está detrás de una interfaz, así que agregar Postgres después no obligaría a reescribir todo, pero salir de Cloudflare sí.
-- **Reinventé la rueda.** Cada pieza es trabajo mío, y la bandeja tardará en igualar a un producto maduro: las notas, las respuestas rápidas y los borradores siguen pendientes.
+- **Reinventé la rueda.** Cada pieza es trabajo mío, y la bandeja tardará en igualar a un producto maduro: todavía no tiene notas internas ni respuestas rápidas.
 
 Ese fue el costo que decidí pagar. A cambio, soy dueño de cada decisión y de cada línea de código.
 
 ## ¿Funciona?
 
-El agente sigue en staging, el entorno de pruebas, así que estos números salen de los evals y del desarrollo, no de pacientes reales:
+Tomé estos números en noviembre, antes de salir a producción, así que vienen de los evals y del desarrollo, no de pacientes reales:
 
 | Medición | Valor |
 | --- | --- |
@@ -102,10 +102,10 @@ El agente sigue en staging, el entorno de pruebas, así que estos números salen
 | Llamadas al modelo por conversación de eval | 3.5 |
 | Costo por conversación de eval (US$) | cerca de 0.002 |
 | Tokens de entrada servidos desde la caché (%) | 87 |
-| Gasto en OpenRouter en el último mes (US$) | 65.95 |
-| Solicitudes a OpenRouter en el último mes | 119,000 |
+| Gasto en OpenRouter en un mes (US$) | 65.95 |
+| Solicitudes a OpenRouter en un mes | 119,000 |
 
-Los evals son 320 corridas sobre 38 escenarios de citas con guion, con `openai/gpt-4.1-mini`, contra un agente de referencia que se salta el clasificador y mantiene el calendario en memoria. La medición de referencia anterior logró 316 de 320, así que leo el 318 como estable, no como una mejora. El costo por conversación usa los precios de lista de GPT-4.1 mini. El gasto mensual mezcla desarrollo, evals y staging en una sola API key, así que no es el costo de un cliente.
+Los evals son 320 corridas sobre 38 escenarios de citas con guion, con `openai/gpt-4.1-mini`, contra un agente de referencia que se salta el clasificador y mantiene el calendario en memoria. La medición de referencia anterior logró 316 de 320, así que leo el 318 como estable, no como una mejora. El costo por conversación usa los precios de lista de GPT-4.1 mini. El gasto mensual mezcla desarrollo, evals y staging (el entorno de pruebas) en una sola API key, así que no es el costo de un cliente.
 
 ## Cuándo elegiría el stack clásico
 

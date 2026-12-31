@@ -2,7 +2,7 @@
 title: Replacing a state machine with a guarded AI agent
 summary: I rewrote a WhatsApp booking bot from a state machine to an agent with guarded tools. What it cost in latency and tokens, and what broke.
 published: '2026-11-11'
-updated: '2026-11-28'
+updated: '2026-12-31'
 caseStudy: ai-appointment-agent
 tags:
   - AI agents
@@ -137,7 +137,7 @@ The eval for moving an appointment passed 0 of 8 runs. Switching to `anthropic/c
 
 So I made another decision: booking moves out of the model. Each time slot becomes a row in a WhatsApp list message, and tapping it books the appointment in code, without calling the model. The model keeps the conversation and can only look things up and ask the code to send an offer. That decision is recorded and planned; it is not built yet.
 
-**Update:** booking by taps is now built and running in staging.
+**Update:** booking by taps is now built, and the agent has been in production since December 4, 2026.
 
 ## What I would do again
 
